@@ -32,6 +32,7 @@ label{display:block;font-size:13px;color:var(--mu);margin-block-end:4px}
 label .req{color:var(--bad)}
 input,select{width:100%;padding:12px;font-size:17px;border:1px solid var(--bd);border-radius:10px;background:var(--y);color:var(--tx)}
 input[readonly]{background:var(--gl)}
+input.def{background:var(--gl);color:var(--mu)}input.agr{background:#FFE08A;font-weight:700}
 .f{margin-block-end:10px}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{flex:1 1 auto;padding:11px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:15px}
@@ -58,6 +59,10 @@ td,th{padding:8px 4px;border-block-end:1px solid var(--bd);text-align:start}
   #printArea pre{border:none;padding:0;font-size:10px}
 }
 #printArea{display:none}
+.dwrap{position:relative}.dwrap .dpick{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+#tab-history table{font-size:13px}#tab-history td,#tab-history th{padding:8px 3px}#tab-history td button{white-space:nowrap}#tab-history td:nth-child(2){font-size:12px}
+.hk{width:22px;height:22px;accent-color:var(--g)}
+.editing{background:var(--y);color:#5a4500;border-radius:8px;padding:8px 10px;font-size:13px;margin-block-end:8px}
 </style>
 </head>
 <body>
@@ -71,13 +76,14 @@ td,th{padding:8px 4px;border-block-end:1px solid var(--bd);text-align:start}
 <main>
 <!-- ENTRY -->
 <div id="tab-entry">
+  <div class="editing" id="editNote" style="display:none"></div>
   <section class="card"><h2>Job</h2>
     <div class="row">
       <div class="f"><label>Job No (bore sequence today) <span class="req">*</span></label><input autocomplete="off" id="jobNo" type="number" inputmode="numeric" min="1"></div>
-      <div class="f"><label>Date (auto)</label><input autocomplete="off" id="date" type="date"></div>
+      <div class="f"><label>Date (auto)</label><div class="dwrap"><input autocomplete="off" id="dateShow" type="text" readonly tabindex="-1" aria-hidden="true"><input autocomplete="off" id="date" type="date" class="dpick" aria-label="Date"></div></div>
     </div>
     <div class="f"><label>Borewell ID (auto)</label><input autocomplete="off" id="bwId" readonly></div>
-    <div class="f"><label>Customer name &amp; phone</label><input autocomplete="off" id="cust" type="text"></div>
+    <div class="row"><div class="f"><label>Customer name</label><input autocomplete="off" id="custName" type="text"></div><div class="f"><label>Phone number</label><input autocomplete="off" id="custPhone" type="tel" inputmode="tel" maxlength="15"></div></div>
     <div class="f"><label>Village</label><input autocomplete="off" id="village" type="text"></div>
     <div class="f"><label>Customer type (sets jump rate)</label>
       <div class="seg" data-field="via"><button type="button" data-v="Direct" class="on">Direct</button><button type="button" data-v="Agent">Through agent</button></div></div>
@@ -88,10 +94,11 @@ td,th{padding:8px 4px;border-block-end:1px solid var(--bd);text-align:start}
       <div class="seg" data-field="dia"><button type="button" data-v="6.5 inch">6.5 inch</button><button type="button" data-v="8 inch">8 inch</button></div></div>
     <div class="f"><label>Depth (ft) <span class="req">*</span></label><input autocomplete="off" id="depth" type="number" inputmode="numeric" min="0"></div>
     <div class="row">
-      <div class="f"><label>Agreed drill rate ₹/ft</label><input autocomplete="off" id="drillRate" type="number" inputmode="decimal" placeholder="default"></div>
-      <div class="f"><label>Agreed jump rate ₹</label><input autocomplete="off" id="jumpRate" type="number" inputmode="decimal" placeholder="default"></div>
+      <div class="f"><label>Drill rate ₹/ft</label><input autocomplete="off" id="drillRate" type="number" inputmode="decimal" placeholder=""></div>
+      <div class="f"><label>Jump rate ₹/ft</label><input autocomplete="off" id="jumpRate" type="number" inputmode="decimal" placeholder=""></div>
     </div>
     <div class="hint" id="rateHint"></div>
+    <div class="hint">Grey boxes show the default rate for your selection. Type a different number to use an agreed rate (it turns yellow). Clear the box to go back to the default.</div>
   </section>
 
   <section class="card"><h2>Casing</h2>
@@ -103,10 +110,10 @@ td,th{padding:8px 4px;border-block-end:1px solid var(--bd);text-align:start}
       <div class="f" id="custCasWrap"><label>Customer casing ft (if Both)</label><input autocomplete="off" id="casCust" type="number" inputmode="numeric" min="0"></div>
     </div>
     <div class="row">
-      <div class="f"><label>Company casing rate</label><input autocomplete="off" id="rCo" type="number" inputmode="decimal" placeholder="default"></div>
-      <div class="f"><label>Customer casing rate</label><input autocomplete="off" id="rCu" type="number" inputmode="decimal" placeholder="default"></div>
+      <div class="f"><label>Company casing rate</label><input autocomplete="off" id="rCo" type="number" inputmode="decimal" placeholder=""></div>
+      <div class="f"><label>Customer casing rate</label><input autocomplete="off" id="rCu" type="number" inputmode="decimal" placeholder=""></div>
     </div>
-    <div class="f"><label>Failed casing rate</label><input autocomplete="off" id="rFail" type="number" inputmode="decimal" placeholder="default"></div>
+    <div class="f"><label>Failed casing rate</label><input autocomplete="off" id="rFail" type="number" inputmode="decimal" placeholder=""></div>
   </section>
 
   <section class="card"><h2>Support casing &amp; labour</h2>
@@ -114,7 +121,7 @@ td,th{padding:8px 4px;border-block-end:1px solid var(--bd);text-align:start}
       <div class="seg" data-field="supBy"><button type="button" data-v="None" class="on">None</button><button type="button" data-v="Company">Company</button><button type="button" data-v="Customer">Customer</button></div></div>
     <div class="row">
       <div class="f"><label>Support casing ft</label><input autocomplete="off" id="supFt" type="number" inputmode="numeric" min="0"></div>
-      <div class="f"><label>Support casing rate</label><input autocomplete="off" id="supRate" type="number" inputmode="decimal" placeholder="default"></div>
+      <div class="f"><label>Support casing rate</label><input autocomplete="off" id="supRate" type="number" inputmode="decimal" placeholder=""></div>
     </div>
     <div class="f"><label>Labour ₹</label><input autocomplete="off" id="labour" type="number" inputmode="decimal" min="0"></div>
   </section>
@@ -150,12 +157,14 @@ td,th{padding:8px 4px;border-block-end:1px solid var(--bd);text-align:start}
 <!-- HISTORY -->
 <div id="tab-history" class="hidden">
   <section class="card"><h2>Saved bills (this phone)</h2>
-    <table><thead><tr><th>Borewell ID</th><th>Customer</th><th>Total ₹</th><th></th></tr></thead><tbody id="histBody"></tbody></table>
+    <div class="f"><label>Show day</label><select id="histDay"></select></div>
+    <table><thead><tr><th><input type="checkbox" class="hk" id="chkAll" aria-label="Select all"></th><th>Borewell ID</th><th>Customer</th><th>Total ₹</th><th></th></tr></thead><tbody id="histBody"></tbody></table>
+    <div class="msg" id="histMsg"></div>
     <div class="btns">
       <button type="button" class="btn alt" id="btnCsv">Export for Excel (CSV)</button>
-      <button type="button" class="btn alt" id="btnClear">Clear history</button>
+      <button type="button" class="btn alt" id="btnDelSel" style="color:var(--bad);border-color:var(--bad)">Delete selected</button>
     </div>
-    <div class="hint">The CSV columns match the Borewell Entry tab, so you can paste the rows into the workbook.</div>
+    <div class="hint">Tick the bores you want, or tick the top box to select all rows shown. Export saves the ticked rows (or all rows shown if none are ticked) in a new file named with the date and time, so older exports are never replaced. The CSV columns match the Borewell Entry tab.</div>
   </section>
 </div>
 
@@ -188,7 +197,7 @@ td,th{padding:8px 4px;border-block-end:1px solid var(--bd);text-align:start}
 <script>
 (function(){
 "use strict";
-var TE={"Manikanta Borewells – Bill": "మణికంఠ బోర్‌వెల్స్ – బిల్లు", "Entry": "నమోదు", "Receipt": "రసీదు", "History": "చరిత్ర", "Settings": "సెట్టింగ్‌లు", "Job": "పని వివరాలు", "Job No (bore sequence today)": "జాబ్ నం. (ఈ రోజు బోర్ వరుస సంఖ్య)", "Date (auto)": "తేదీ (ఆటో)", "Borewell ID (auto)": "బోర్‌వెల్ ID (ఆటో)", "Customer name & phone": "కస్టమర్ పేరు & ఫోన్", "Village": "గ్రామం", "Customer type (sets jump rate)": "కస్టమర్ రకం (జంప్ రేటు కోసం)", "Direct": "నేరుగా", "Through agent": "ఏజెంట్ ద్వారా", "Drilling": "డ్రిల్లింగ్", "Diameter": "వ్యాసం", "6.5 inch": "6.5 అంగుళాలు", "8 inch": "8 అంగుళాలు", "Depth (ft)": "లోతు (అడుగులు)", "Agreed drill rate ₹/ft": "ఒప్పుకున్న డ్రిల్ రేటు ₹/అడుగు", "Agreed jump rate ₹": "ఒప్పుకున్న జంప్ రేటు ₹", "Casing": "కేసింగ్", "Casing by": "కేసింగ్ ఎవరిది", "Company": "కంపెనీ", "Customer": "కస్టమర్", "Both": "ఇద్దరూ", "Failed": "ఫెయిల్", "None": "లేదు", "Total casing depth ft": "మొత్తం కేసింగ్ లోతు (అడుగులు)", "Customer casing ft (if Both)": "కస్టమర్ కేసింగ్ అడుగులు (ఇద్దరూ అయితే)", "Company casing rate": "కంపెనీ కేసింగ్ రేటు", "Customer casing rate": "కస్టమర్ కేసింగ్ రేటు", "Failed casing rate": "ఫెయిల్ కేసింగ్ రేటు", "Support casing & labour": "సపోర్ట్ కేసింగ్ & లేబర్ ఛార్జీలు", "Support casing by": "సపోర్ట్ కేసింగ్ ఎవరిది", "Support casing ft": "సపోర్ట్ కేసింగ్ అడుగులు", "Support casing rate": "సపోర్ట్ కేసింగ్ రేటు", "Labour ₹": "లేబర్ ఛార్జీలు ₹", "Bill": "బిల్లు", "New bore": "కొత్త బోర్", "Save & receipt": "సేవ్ & రసీదు", "Receipt preview (58 mm)": "రసీదు ప్రివ్యూ (58 mm)", "Print – Bluetooth printer": "ప్రింట్ – బ్లూటూత్ ప్రింటర్", "Print – Android print": "ప్రింట్ – ఆండ్రాయిడ్ ప్రింట్", "Share receipt text (RawBT / WhatsApp)": "రసీదు షేర్ చేయి (RawBT / WhatsApp)", "Printer (paired in Android Bluetooth settings)": "ప్రింటర్ (బ్లూటూత్ సెట్టింగ్స్‌లో జత చేసినది)", "Bluetooth printing works in Chrome on Android with most 58 mm ESC/POS printers. Pair the printer in Android Bluetooth settings first, then tap Print and pick it. If your printer is not found, use Share and choose the RawBT print app.": "ముందుగా ఫోన్ బ్లూటూత్ సెట్టింగ్స్‌లో ప్రింటర్‌ను జత చేయండి, తర్వాత ప్రింట్ నొక్కి ప్రింటర్‌ను ఎంచుకోండి. ప్రింటర్ కనిపించకపోతే షేర్ నొక్కి RawBT యాప్ ఎంచుకోండి. రసీదు ఇంగ్లీష్‌లో ప్రింట్ అవుతుంది.", "Saved bills (this phone)": "సేవ్ చేసిన బిల్లులు (ఈ ఫోన్)", "Borewell ID": "బోర్‌వెల్ ID", "Total ₹": "మొత్తం ₹", "Export for Excel (CSV)": "Excel కోసం ఎగుమతి (CSV)", "Clear history": "చరిత్ర తొలగించు", "The CSV columns match the Borewell Entry tab, so you can paste the rows into the workbook.": "ఈ ఫైల్ కాలమ్స్ వర్క్‌బుక్ Borewell Entry ట్యాబ్‌కు సరిపోతాయి – వరుసలను అక్కడ పేస్ట్ చేయవచ్చు.", "Rates (same as the workbook Settings tab)": "రేట్లు (వర్క్‌బుక్ సెట్టింగ్స్ లాగే)", "Save settings": "సెట్టింగ్‌లు సేవ్ చేయి", "Open": "తెరువు", "No bills saved yet.": "ఇంకా బిల్లులు సేవ్ కాలేదు.", "Missing: ": "లేనివి: ", "Job No": "జాబ్ నం.", "Date": "తేదీ", "Depth": "లోతు", "Casing By": "కేసింగ్ ఎవరిది", "Customer casing ft is more than total": "కస్టమర్ కేసింగ్ మొత్తం కంటే ఎక్కువ", "Enter total casing depth": "మొత్తం కేసింగ్ లోతు నమోదు చేయండి", "TOTAL": "మొత్తం", "Labour": "లేబర్ ఛార్జీలు", "Company casing": "కంపెనీ కేసింగ్", "Customer casing": "కస్టమర్ కేసింగ్", "Failed casing": "ఫెయిల్ కేసింగ్", "Support casing": "సపోర్ట్ కేసింగ్", "ft": "అడుగులు", "Casing size: ": "కేసింగ్ సైజు: ", "(from diameter)": "(వ్యాసం ఆధారంగా)", "Save a bill first.": "ముందుగా బిల్లు సేవ్ చేయండి.", "Printing…": "ప్రింట్ అవుతోంది…", "Printed.": "ప్రింట్ అయింది.", "Print failed: ": "ప్రింట్ విఫలమైంది: ", "Saved ": "సేవ్ అయింది ", ". Ready to print.": ". ప్రింట్‌కు సిద్ధం.", "Saved.": "సేవ్ అయింది.", "Fill the Entry tab first.": "ముందుగా నమోదు ట్యాబ్ పూరించండి.", "Company name (receipt)": "కంపెనీ పేరు (రసీదుపై)", "Address line": "చిరునామా", "Phone / UPI line": "ఫోన్ / UPI", "Base depth at normal rate (ft)": "సాధారణ రేటు లోతు (అడుగులు)", "Jump slab size (ft)": "జంప్ స్లాబ్ పరిమాణం (అడుగులు)", "Jump rate – direct (₹/ft per slab)": "జంప్ రేటు – నేరుగా (ప్రతి స్లాబ్‌కు ₹/అడుగు)", "Jump rate – via agent": "జంప్ రేటు – ఏజెంట్ ద్వారా", "Default drill rate 6.5 inch": "డిఫాల్ట్ డ్రిల్ రేటు 6.5 అంగుళాలు", "Default drill rate 8 inch": "డిఫాల్ట్ డ్రిల్ రేటు 8 అంగుళాలు", "Company casing 7 inch ₹/ft": "కంపెనీ కేసింగ్ 7 అంగుళాలు ₹/అడుగు", "Company casing 10 inch ₹/ft": "కంపెనీ కేసింగ్ 10 అంగుళాలు ₹/అడుగు", "Customer casing 7 inch ₹/ft": "కస్టమర్ కేసింగ్ 7 అంగుళాలు ₹/అడుగు", "Customer casing 10 inch ₹/ft": "కస్టమర్ కేసింగ్ 10 అంగుళాలు ₹/అడుగు", "Failed casing 7 inch ₹/ft": "ఫెయిల్ కేసింగ్ 7 అంగుళాలు ₹/అడుగు", "Failed casing 10 inch ₹/ft": "ఫెయిల్ కేసింగ్ 10 అంగుళాలు ₹/అడుగు", "Company support casing ₹/ft": "కంపెనీ సపోర్ట్ కేసింగ్ ₹/అడుగు", "Customer support casing ₹/ft": "కస్టమర్ సపోర్ట్ కేసింగ్ ₹/అడుగు", "Printer characters per line (58mm=32, 80mm=48)": "ప్రింటర్ ఒక్క లైన్‌లో అక్షరాలు (58mm=32, 80mm=48)", "default": "డిఫాల్ట్", "7 inch": "7 అంగుళాలు", "10 inch": "10 అంగుళాలు", "No paired printer – pair it in Android Bluetooth settings": "జత చేసిన ప్రింటర్ లేదు – బ్లూటూత్ సెట్టింగ్స్‌లో జత చేయండి", "Pair the printer in Android Bluetooth settings, then try again.": "బ్లూటూత్ సెట్టింగ్స్‌లో ప్రింటర్ జత చేసి మళ్ళీ ప్రయత్నించండి.", "Connecting to printer…": "ప్రింటర్‌కు కనెక్ట్ అవుతోంది…", "Receipt copied – paste it into your print app.": "రసీదు కాపీ అయింది – ప్రింట్ యాప్‌లో పేస్ట్ చేయండి.", " already saved. Replace it?": " ఇప్పటికే సేవ్ అయింది. మార్చాలా?", "Delete all saved bills from this phone?": "ఈ ఫోన్‌లోని అన్ని బిల్లులు తొలగించాలా?", "Share on WhatsApp": "WhatsApp లో పంపండి", "Send to printer app (RawBT)": "ప్రింటర్ యాప్‌కు పంపండి (RawBT)", "BOREWELL BILL": "బోర్‌వెల్ బిల్లు", "Bill No": "బిల్లు నం.", "Borewell": "బోర్‌వెల్", "Bore": "బోర్", "Drilling total": "డ్రిల్లింగ్ మొత్తం", "Thank you": "ధన్యవాదాలు", "Casing total": "కేసింగ్ మొత్తం", "Support casing ": "సపోర్ట్ కేసింగ్ ", "Customer ": "కస్టమర్ ", "Village ": "గ్రామం ", "Share bill image (WhatsApp)": "బిల్లు చిత్రం పంపండి (WhatsApp)", "Share as text (WhatsApp)": "టెక్స్ట్‌గా పంపండి (WhatsApp)", "Description": "వివరణ", "Qty (ft)": "అడుగులు", "Rate ₹": "రేటు ₹", "Amount ₹": "మొత్తం ₹", "Customer sign": "కస్టమర్ సంతకం", "Driller sign": "డ్రిల్లర్ సంతకం", "Drilling ": "డ్రిల్లింగ్ ", "Casing – Company": "కేసింగ్ – కంపెనీ", "Casing – Customer": "కేసింగ్ – కస్టమర్", "Casing – Failed": "కేసింగ్ – ఫెయిల్", "Grand total": "మొత్తం బిల్లు", "UPI payment QR code": "UPI చెల్లింపు QR కోడ్", "Upload QR code": "QR కోడ్ అప్‌లోడ్", "Remove QR": "QR తొలగించు", "Upload your UPI QR code picture (screenshot from PhonePe, Google Pay, Paytm or your bank). It is printed on the WhatsApp bill image so customers can scan and pay.": "మీ UPI QR కోడ్ చిత్రం (PhonePe, Google Pay, Paytm లేదా బ్యాంక్ స్క్రీన్‌షాట్) అప్‌లోడ్ చేయండి. ఇది WhatsApp బిల్లు చిత్రంపై వస్తుంది – కస్టమర్ స్కాన్ చేసి చెల్లించవచ్చు.", "UPI ID shown under the QR (optional)": "QR కింద UPI ID (ఐచ్ఛికం)", "Scan & pay with any UPI app": "ఏ UPI యాప్‌తోనైనా స్కాన్ చేసి చెల్లించండి", "Amount to pay": "చెల్లించాల్సిన మొత్తం", "QR code saved.": "QR కోడ్ సేవ్ అయింది.", "QR code removed.": "QR కోడ్ తొలగించబడింది.", "Could not read that picture.": "ఆ చిత్రం చదవలేకపోయాం.", "Company phone number(s)": "కంపెనీ ఫోన్ నంబర్(లు)", "Company logo": "కంపెనీ లోగో", "Upload your company logo from the phone gallery. It shows at the top of the app and on the WhatsApp bill image. A square picture works best.": "ఫోన్ గ్యాలరీ నుండి మీ కంపెనీ లోగో అప్‌లోడ్ చేయండి. ఇది యాప్ పైభాగంలో మరియు WhatsApp బిల్లు చిత్రంపై వస్తుంది. చతురస్రాకార చిత్రం బాగుంటుంది.", "Upload logo": "లోగో అప్‌లోడ్", "Remove logo": "లోగో తొలగించు", "Logo saved.": "లోగో సేవ్ అయింది.", "Logo removed.": "లోగో తొలగించబడింది.", "No casing": "కేసింగ్ లేదు", "Print – iPhone print (AirPrint)": "ప్రింట్ – ఐఫోన్ ప్రింట్ (AirPrint)"};
+var TE={"Manikanta Borewells – Bill": "మణికంఠ బోర్‌వెల్స్ – బిల్లు", "Entry": "నమోదు", "Receipt": "రసీదు", "History": "చరిత్ర", "Settings": "సెట్టింగ్‌లు", "Job": "పని వివరాలు", "Job No (bore sequence today)": "జాబ్ నం. (ఈ రోజు బోర్ వరుస సంఖ్య)", "Date (auto)": "తేదీ (ఆటో)", "Borewell ID (auto)": "బోర్‌వెల్ ID (ఆటో)", "Customer name & phone": "కస్టమర్ పేరు & ఫోన్", "Village": "గ్రామం", "Customer type (sets jump rate)": "కస్టమర్ రకం (జంప్ రేటు కోసం)", "Direct": "నేరుగా", "Through agent": "ఏజెంట్ ద్వారా", "Drilling": "డ్రిల్లింగ్", "Diameter": "వ్యాసం", "6.5 inch": "6.5 అంగుళాలు", "8 inch": "8 అంగుళాలు", "Depth (ft)": "లోతు (అడుగులు)", "Agreed drill rate ₹/ft": "ఒప్పుకున్న డ్రిల్ రేటు ₹/అడుగు", "Agreed jump rate ₹": "ఒప్పుకున్న జంప్ రేటు ₹", "Casing": "కేసింగ్", "Casing by": "కేసింగ్ ఎవరిది", "Company": "కంపెనీ", "Customer": "కస్టమర్", "Both": "ఇద్దరూ", "Failed": "ఫెయిల్", "None": "లేదు", "Total casing depth ft": "మొత్తం కేసింగ్ లోతు (అడుగులు)", "Customer casing ft (if Both)": "కస్టమర్ కేసింగ్ అడుగులు (ఇద్దరూ అయితే)", "Company casing rate": "కంపెనీ కేసింగ్ రేటు", "Customer casing rate": "కస్టమర్ కేసింగ్ రేటు", "Failed casing rate": "ఫెయిల్ కేసింగ్ రేటు", "Support casing & labour": "సపోర్ట్ కేసింగ్ & లేబర్ ఛార్జీలు", "Support casing by": "సపోర్ట్ కేసింగ్ ఎవరిది", "Support casing ft": "సపోర్ట్ కేసింగ్ అడుగులు", "Support casing rate": "సపోర్ట్ కేసింగ్ రేటు", "Labour ₹": "లేబర్ ఛార్జీలు ₹", "Bill": "బిల్లు", "New bore": "కొత్త బోర్", "Save & receipt": "సేవ్ & రసీదు", "Receipt preview (58 mm)": "రసీదు ప్రివ్యూ (58 mm)", "Print – Bluetooth printer": "ప్రింట్ – బ్లూటూత్ ప్రింటర్", "Print – Android print": "ప్రింట్ – ఆండ్రాయిడ్ ప్రింట్", "Share receipt text (RawBT / WhatsApp)": "రసీదు షేర్ చేయి (RawBT / WhatsApp)", "Printer (paired in Android Bluetooth settings)": "ప్రింటర్ (బ్లూటూత్ సెట్టింగ్స్‌లో జత చేసినది)", "Bluetooth printing works in Chrome on Android with most 58 mm ESC/POS printers. Pair the printer in Android Bluetooth settings first, then tap Print and pick it. If your printer is not found, use Share and choose the RawBT print app.": "ముందుగా ఫోన్ బ్లూటూత్ సెట్టింగ్స్‌లో ప్రింటర్‌ను జత చేయండి, తర్వాత ప్రింట్ నొక్కి ప్రింటర్‌ను ఎంచుకోండి. ప్రింటర్ కనిపించకపోతే షేర్ నొక్కి RawBT యాప్ ఎంచుకోండి. రసీదు ఇంగ్లీష్‌లో ప్రింట్ అవుతుంది.", "Saved bills (this phone)": "సేవ్ చేసిన బిల్లులు (ఈ ఫోన్)", "Borewell ID": "బోర్‌వెల్ ID", "Total ₹": "మొత్తం ₹", "Export for Excel (CSV)": "Excel కోసం ఎగుమతి (CSV)", "Clear history": "చరిత్ర తొలగించు", "The CSV columns match the Borewell Entry tab, so you can paste the rows into the workbook.": "ఈ ఫైల్ కాలమ్స్ వర్క్‌బుక్ Borewell Entry ట్యాబ్‌కు సరిపోతాయి – వరుసలను అక్కడ పేస్ట్ చేయవచ్చు.", "Rates (same as the workbook Settings tab)": "రేట్లు (వర్క్‌బుక్ సెట్టింగ్స్ లాగే)", "Save settings": "సెట్టింగ్‌లు సేవ్ చేయి", "Open": "తెరువు", "No bills saved yet.": "ఇంకా బిల్లులు సేవ్ కాలేదు.", "Missing: ": "లేనివి: ", "Job No": "జాబ్ నం.", "Date": "తేదీ", "Depth": "లోతు", "Casing By": "కేసింగ్ ఎవరిది", "Customer casing ft is more than total": "కస్టమర్ కేసింగ్ మొత్తం కంటే ఎక్కువ", "Enter total casing depth": "మొత్తం కేసింగ్ లోతు నమోదు చేయండి", "TOTAL": "మొత్తం", "Labour": "లేబర్ ఛార్జీలు", "Company casing": "కంపెనీ కేసింగ్", "Customer casing": "కస్టమర్ కేసింగ్", "Failed casing": "ఫెయిల్ కేసింగ్", "Support casing": "సపోర్ట్ కేసింగ్", "ft": "అడుగులు", "Casing size: ": "కేసింగ్ సైజు: ", "(from diameter)": "(వ్యాసం ఆధారంగా)", "Save a bill first.": "ముందుగా బిల్లు సేవ్ చేయండి.", "Printing…": "ప్రింట్ అవుతోంది…", "Printed.": "ప్రింట్ అయింది.", "Print failed: ": "ప్రింట్ విఫలమైంది: ", "Saved ": "సేవ్ అయింది ", ". Ready to print.": ". ప్రింట్‌కు సిద్ధం.", "Saved.": "సేవ్ అయింది.", "Fill the Entry tab first.": "ముందుగా నమోదు ట్యాబ్ పూరించండి.", "Company name (receipt)": "కంపెనీ పేరు (రసీదుపై)", "Address line": "చిరునామా", "Phone / UPI line": "ఫోన్ / UPI", "Base depth at normal rate (ft)": "సాధారణ రేటు లోతు (అడుగులు)", "Jump slab size (ft)": "జంప్ స్లాబ్ పరిమాణం (అడుగులు)", "Jump rate – direct (₹/ft per slab)": "జంప్ రేటు – నేరుగా (ప్రతి స్లాబ్‌కు ₹/అడుగు)", "Jump rate – via agent": "జంప్ రేటు – ఏజెంట్ ద్వారా", "Default drill rate 6.5 inch": "డిఫాల్ట్ డ్రిల్ రేటు 6.5 అంగుళాలు", "Default drill rate 8 inch": "డిఫాల్ట్ డ్రిల్ రేటు 8 అంగుళాలు", "Company casing 7 inch ₹/ft": "కంపెనీ కేసింగ్ 7 అంగుళాలు ₹/అడుగు", "Company casing 10 inch ₹/ft": "కంపెనీ కేసింగ్ 10 అంగుళాలు ₹/అడుగు", "Customer casing 7 inch ₹/ft": "కస్టమర్ కేసింగ్ 7 అంగుళాలు ₹/అడుగు", "Customer casing 10 inch ₹/ft": "కస్టమర్ కేసింగ్ 10 అంగుళాలు ₹/అడుగు", "Failed casing 7 inch ₹/ft": "ఫెయిల్ కేసింగ్ 7 అంగుళాలు ₹/అడుగు", "Failed casing 10 inch ₹/ft": "ఫెయిల్ కేసింగ్ 10 అంగుళాలు ₹/అడుగు", "Company support casing ₹/ft": "కంపెనీ సపోర్ట్ కేసింగ్ ₹/అడుగు", "Customer support casing ₹/ft": "కస్టమర్ సపోర్ట్ కేసింగ్ ₹/అడుగు", "Printer characters per line (58mm=32, 80mm=48)": "ప్రింటర్ ఒక్క లైన్‌లో అక్షరాలు (58mm=32, 80mm=48)", "default": "డిఫాల్ట్", "7 inch": "7 అంగుళాలు", "10 inch": "10 అంగుళాలు", "No paired printer – pair it in Android Bluetooth settings": "జత చేసిన ప్రింటర్ లేదు – బ్లూటూత్ సెట్టింగ్స్‌లో జత చేయండి", "Pair the printer in Android Bluetooth settings, then try again.": "బ్లూటూత్ సెట్టింగ్స్‌లో ప్రింటర్ జత చేసి మళ్ళీ ప్రయత్నించండి.", "Connecting to printer…": "ప్రింటర్‌కు కనెక్ట్ అవుతోంది…", "Receipt copied – paste it into your print app.": "రసీదు కాపీ అయింది – ప్రింట్ యాప్‌లో పేస్ట్ చేయండి.", " already saved. Replace it?": " ఇప్పటికే సేవ్ అయింది. మార్చాలా?", "Delete all saved bills from this phone?": "ఈ ఫోన్‌లోని అన్ని బిల్లులు తొలగించాలా?", "Share on WhatsApp": "WhatsApp లో పంపండి", "Send to printer app (RawBT)": "ప్రింటర్ యాప్‌కు పంపండి (RawBT)", "BOREWELL BILL": "బోర్‌వెల్ బిల్లు", "Bill No": "బిల్లు నం.", "Borewell": "బోర్‌వెల్", "Bore": "బోర్", "Drilling total": "డ్రిల్లింగ్ మొత్తం", "Thank you": "ధన్యవాదాలు", "Casing total": "కేసింగ్ మొత్తం", "Support casing ": "సపోర్ట్ కేసింగ్ ", "Customer ": "కస్టమర్ ", "Village ": "గ్రామం ", "Share bill image (WhatsApp)": "బిల్లు చిత్రం పంపండి (WhatsApp)", "Share as text (WhatsApp)": "టెక్స్ట్‌గా పంపండి (WhatsApp)", "Description": "వివరణ", "Qty (ft)": "అడుగులు", "Rate ₹": "రేటు ₹", "Amount ₹": "మొత్తం ₹", "Customer sign": "కస్టమర్ సంతకం", "Driller sign": "డ్రిల్లర్ సంతకం", "Drilling ": "డ్రిల్లింగ్ ", "Casing – Company": "కేసింగ్ – కంపెనీ", "Casing – Customer": "కేసింగ్ – కస్టమర్", "Casing – Failed": "కేసింగ్ – ఫెయిల్", "Grand total": "మొత్తం బిల్లు", "UPI payment QR code": "UPI చెల్లింపు QR కోడ్", "Upload QR code": "QR కోడ్ అప్‌లోడ్", "Remove QR": "QR తొలగించు", "Upload your UPI QR code picture (screenshot from PhonePe, Google Pay, Paytm or your bank). It is printed on the WhatsApp bill image so customers can scan and pay.": "మీ UPI QR కోడ్ చిత్రం (PhonePe, Google Pay, Paytm లేదా బ్యాంక్ స్క్రీన్‌షాట్) అప్‌లోడ్ చేయండి. ఇది WhatsApp బిల్లు చిత్రంపై వస్తుంది – కస్టమర్ స్కాన్ చేసి చెల్లించవచ్చు.", "UPI ID shown under the QR (optional)": "QR కింద UPI ID (ఐచ్ఛికం)", "Scan & pay with any UPI app": "ఏ UPI యాప్‌తోనైనా స్కాన్ చేసి చెల్లించండి", "Amount to pay": "చెల్లించాల్సిన మొత్తం", "QR code saved.": "QR కోడ్ సేవ్ అయింది.", "QR code removed.": "QR కోడ్ తొలగించబడింది.", "Could not read that picture.": "ఆ చిత్రం చదవలేకపోయాం.", "Company phone number(s)": "కంపెనీ ఫోన్ నంబర్(లు)", "Company logo": "కంపెనీ లోగో", "Upload your company logo from the phone gallery. It shows at the top of the app and on the WhatsApp bill image. A square picture works best.": "ఫోన్ గ్యాలరీ నుండి మీ కంపెనీ లోగో అప్‌లోడ్ చేయండి. ఇది యాప్ పైభాగంలో మరియు WhatsApp బిల్లు చిత్రంపై వస్తుంది. చతురస్రాకార చిత్రం బాగుంటుంది.", "Upload logo": "లోగో అప్‌లోడ్", "Remove logo": "లోగో తొలగించు", "Logo saved.": "లోగో సేవ్ అయింది.", "Logo removed.": "లోగో తొలగించబడింది.", "No casing": "కేసింగ్ లేదు", "Print – iPhone print (AirPrint)": "ప్రింట్ – ఐఫోన్ ప్రింట్ (AirPrint)", "Customer name": "కస్టమర్ పేరు", "Phone number": "ఫోన్ నంబర్", "Phone": "ఫోన్", "Show day": "రోజు ఎంచుకోండి", "All days": "అన్ని రోజులు", "Delete selected": "ఎంచుకున్నవి తొలగించు", "Tick the bores you want, or tick the top box to select all rows shown. Export saves the ticked rows (or all rows shown if none are ticked) in a new file named with the date and time, so older exports are never replaced. The CSV columns match the Borewell Entry tab.": "కావలసిన బోర్లను టిక్ చేయండి, లేదా పై బాక్స్ టిక్ చేసి అన్నీ ఎంచుకోండి. ఎగుమతి టిక్ చేసిన వరుసలను (ఏదీ టిక్ చేయకపోతే చూపిన అన్ని వరుసలను) తేదీ, సమయం పేరుతో కొత్త ఫైల్‌గా సేవ్ చేస్తుంది – పాత ఫైళ్లు మారవు.", "Tick the bores to delete first.": "ముందుగా తొలగించాల్సిన బోర్లను టిక్ చేయండి.", "Delete ": "తొలగించాలా: ", " selected bill(s) from this phone?": " ఎంచుకున్న బిల్లులు?", "Deleted ": "తొలగించబడినవి: ", "Editing saved bill ": "సేవ్ చేసిన బిల్లు మార్పు: ", " – it keeps the rates from when it was first saved. Tap New bore to start a new bill.": " – ఇది మొదట సేవ్ చేసినప్పటి రేట్లనే వాడుతుంది. కొత్త బిల్లుకు 'కొత్త బోర్' నొక్కండి.", "BILL": "బిల్లు", "Labour charges": "లేబర్ ఛార్జీలు", "Scan to pay with any UPI app": "ఏ UPI యాప్‌తోనైనా స్కాన్ చేసి చెల్లించండి", "Drill rate ₹/ft": "డ్రిల్ రేటు ₹/అడుగు", "Jump rate ₹/ft": "జంప్ రేటు ₹/అడుగు", "Grey boxes show the default rate for your selection. Type a different number to use an agreed rate (it turns yellow). Clear the box to go back to the default.": "బూడిద రంగు బాక్సులు మీ ఎంపికకు డిఫాల్ట్ రేటు చూపిస్తాయి. ఒప్పుకున్న రేటు కోసం వేరే సంఖ్య టైప్ చేయండి (పసుపు రంగులోకి మారుతుంది). డిఫాల్ట్‌కు తిరిగి వెళ్లడానికి బాక్స్ ఖాళీ చేయండి."};
 var LANG=localStorage.getItem("mbLang")||"en";
 function T(x){return LANG==="te"&&TE[x]?TE[x]:x;}
 var ORIG=new WeakMap();
@@ -198,6 +207,16 @@ var LABELS={company:"Company name (receipt)",address:"Address line",phone:"Compa
 var S=load("mbSettings",DEF); Object.keys(DEF).forEach(function(k){if(S[k]===undefined)S[k]=DEF[k];});
 var H=load("mbHistory",[]);
 var st={via:"Direct",dia:"",casBy:"",supBy:"None"};
+var RATEKEYS=["BaseDepth","SlabSize","JumpDirect","JumpAgent","Rate65","Rate8","CoCasing7","CoCasing10","CuCasing7","CuCasing10","FailCasing7","FailCasing10","CoSupportRate","CuSupportRate"],ER=null,EDIT_ID=null;
+function rateSnap(){var o={};RATEKEYS.forEach(function(k){o[k]=+S[k];});return o;}
+function rateOf(x){if(x.rs)return x.rs;var o=rateSnap();
+  if(!x.agreedDrill&&x.k){o.Rate65=x.k;o.Rate8=x.k;}
+  if(x.agreedJump==null&&x.j!=null){o.JumpDirect=x.j;o.JumpAgent=x.j;}
+  if(x.rCo){o.CoCasing7=x.rCo;o.CoCasing10=x.rCo;}if(x.rCu){o.CuCasing7=x.rCu;o.CuCasing10=x.rCu;}if(x.rF){o.FailCasing7=x.rF;o.FailCasing10=x.rF;}
+  if(x.supRate){o.CoSupportRate=x.supRate;o.CuSupportRate=x.supRate;}
+  if(x.slabs&&x.slabs.length>1){o.BaseDepth=x.slabs[0].to;o.SlabSize=x.slabs[1].to-x.slabs[1].from;}
+  return o;}
+function custOf(x){if(x.custName!==undefined)return {name:x.custName||"",phone:x.custPhone||""};var c=x.cust||"",m=c.match(/^(.*?)[\s\-–,:]*([+\d][\d\s]{8,})$/);return m?{name:m[1].trim(),phone:m[2].trim()}:{name:c,phone:""};}
 var last=null;
 
 function load(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?JSON.parse(JSON.stringify(d)):v;}catch(e){return JSON.parse(JSON.stringify(d));}}
@@ -211,10 +230,11 @@ function bwId(){var d=$("date").value,j=$("jobNo").value;if(!d||!j)return "";var
 function dmy(d){if(!d)return "";var p=d.split("-");return p[2]+"-"+MON[+p[1]-1]+"-"+p[0];}
 
 function calc(){
+  var S=ER||rateSnap();
   var r={},d=n("depth"),big=st.dia==="8 inch";
   r.id=bwId(); r.size=st.dia?(big?"10 inch":"7 inch"):"";
   r.k=opt("drillRate")||(big?S.Rate8:S.Rate65);
-  r.j=opt("jumpRate")!==null?opt("jumpRate"):(st.via==="Agent"?S.JumpAgent:S.JumpDirect);
+  var jv=parseFloat($("jumpRate").value);r.j=isNaN(jv)?(st.via==="Agent"?S.JumpAgent:S.JumpDirect):jv;
   var s=+S.BaseDepth,z=+S.SlabSize,x=Math.max(0,d-s),f=z>0?Math.floor(x/z):0,rm=x-f*z;
   r.slabs=[];
   r.slabs.push({from:0,to:Math.min(d,s),ft:Math.min(d,s),rate:r.k});
@@ -249,12 +269,29 @@ function errors(r){
   if(st.casBy&&st.casBy!=="None"&&!(r.casTotal>0))m+=(m?" · ":"")+T("Enter total casing depth");
   return m;
 }
+var RIDS=["drillRate","jumpRate","rCo","rCu","rFail","supRate"],DIRTY={};
+function defRates(){var R=ER||rateSnap(),big=st.dia==="8 inch",d=!!st.dia;
+  return {drillRate:d?(big?R.Rate8:R.Rate65):"",jumpRate:st.via==="Agent"?R.JumpAgent:R.JumpDirect,
+    rCo:d?(big?R.CoCasing10:R.CoCasing7):"",rCu:d?(big?R.CuCasing10:R.CuCasing7):"",rFail:d?(big?R.FailCasing10:R.FailCasing7):"",
+    supRate:st.supBy==="None"?"":(st.supBy==="Customer"?R.CuSupportRate:R.CoSupportRate)};}
+function fillDefaults(){var D=defRates();RIDS.forEach(function(id){var el=$(id);
+  if(DIRTY[id]&&el.value!==""&&+el.value!==+D[id]){el.classList.remove("def");el.classList.add("agr");return;}
+  if(document.activeElement===el&&DIRTY[id])return;
+  DIRTY[id]=false;el.value=D[id]===""?"":D[id];el.classList.add("def");el.classList.remove("agr");});}
+document.addEventListener("input",function(ev){if(RIDS.indexOf(ev.target.id)>=0)DIRTY[ev.target.id]=true;},true);
+RIDS.forEach(function(id){$(id).addEventListener("blur",function(){if(this.value==="")DIRTY[id]=false;refresh();});});
 function refresh(){
-  var r=calc();last=r;
+  fillDefaults();
+  var cb=st.casBy;$("rCo").closest(".f").style.display=(!cb||cb==="Company"||cb==="Both")?"":"none";$("rCu").closest(".f").style.display=(!cb||cb==="Customer"||cb==="Both")?"":"none";$("rFail").closest(".f").style.display=(!cb||cb==="Failed")?"":"none";
+  $("supRate").closest(".f").style.display=st.supBy==="None"?"none":"";
+  var r=calc();last=r;var RS=ER||S;
+  $("dateShow").value=dmy($("date").value);
+  $("editNote").style.display=EDIT_ID?"block":"none";
+  if(EDIT_ID)$("editNote").textContent=T("Editing saved bill ")+EDIT_ID+T(" – it keeps the rates from when it was first saved. Tap New bore to start a new bill.");
   $("bwId").value=r.id;$("hdrBw").textContent=r.id||"BW-—";
   $("casSize").textContent=r.size?(T("Casing size: ")+T(r.size)+" "+T("(from diameter)")):"";
   $("custCasWrap").style.opacity=st.casBy==="Both"?"1":".45";
-  $("rateHint").textContent=st.dia?(LANG==="te"?("మొదటి "+S.BaseDepth+" అడుగులకు ₹"+r.k+"/అడుగు, తర్వాత ప్రతి "+S.SlabSize+" అడుగులకు +₹"+r.j):("Using drill ₹"+r.k+"/ft for first "+S.BaseDepth+" ft, then +₹"+r.j+"/ft every "+S.SlabSize+" ft")):"";
+  $("rateHint").textContent=st.dia?(LANG==="te"?("మొదటి "+RS.BaseDepth+" అడుగులకు ₹"+r.k+"/అడుగు, తర్వాత ప్రతి "+RS.SlabSize+" అడుగులకు +₹"+r.j):("Using drill ₹"+r.k+"/ft for first "+RS.BaseDepth+" ft, then +₹"+r.j+"/ft every "+RS.SlabSize+" ft")):"";
   var h="";
   function line(a,b,c){h+='<div class="tot'+(c?" big":"")+'"><span>'+a+'</span><span>₹ '+inr(b)+'</span></div>';}
   line(T("Drilling")+" ("+(r.depth||0)+" "+T("ft")+")",r.drill);
@@ -275,7 +312,7 @@ function receipt(b){
   L.push(wrap(S.company,w));if(S.address)L.push(wrap(S.address,w));if(S.phone)L.push(wrap("Ph: "+S.phone,w));if(S.gstin)L.push(wrap("GSTIN: "+S.gstin,w));
   L.push(dash);L.push(center("BOREWELL BILL",w));L.push(dash);
   L.push(pad("Bill No:","INV-"+b.id.slice(3),w));L.push(pad("Date:",dmy(b.date),w));L.push(pad("Borewell:",b.id,w));
-  if(b.cust)L.push("Customer: "+b.cust);if(b.village)L.push("Village: "+b.village);
+  var cp=custOf(b);if(cp.name)L.push("Customer: "+cp.name);if(cp.phone)L.push(pad("Phone:",cp.phone,w));if(b.village)L.push("Village: "+b.village);
   L.push(pad("Bore:",b.dia+" / "+b.depth+" ft",w));
   if(b.casTotal>0)L.push(pad("Casing:",(b.size?b.size+" / ":"")+b.casTotal+" ft",w));
   L.push(dash);L.push("DRILLING");
@@ -293,9 +330,10 @@ function receipt(b){
 }
 function snapshot(){
   var r=calc();
-  return Object.assign(r,{date:$("date").value,jobNo:$("jobNo").value,cust:$("cust").value.trim(),village:$("village").value.trim(),via:st.via,dia:st.dia,casBy:st.casBy,supBy:st.supBy,agreedDrill:opt("drillRate"),agreedJump:opt("jumpRate"),saved:new Date().toISOString()});
+  return Object.assign(r,{date:$("date").value,jobNo:$("jobNo").value,cust:custStr($("custName").value.trim(),$("custPhone").value.trim()),custName:$("custName").value.trim(),custPhone:$("custPhone").value.trim(),rs:ER||rateSnap(),village:$("village").value.trim(),via:st.via,dia:st.dia,casBy:st.casBy,supBy:st.supBy,agreedDrill:$("drillRate").classList.contains("agr")?opt("drillRate"):null,agreedJump:$("jumpRate").classList.contains("agr")?n("jumpRate"):null,saved:new Date().toISOString()});
 }
 var CUR=null;
+function custStr(a,b){return a&&b?a+" - "+b:(a||b);}
 function showReceipt(b){CUR=b;setTimeout(showBillImg,0);$("rcpt").textContent=receipt(b);$("printPre").textContent=receipt(b);}
 
 // segmented buttons
@@ -316,11 +354,13 @@ Array.prototype.forEach.call(document.querySelectorAll("nav button"),function(b)
 function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
 function nextJob(){var dt=$("date").value,m=0;H.forEach(function(h){if(h.date===dt)m=Math.max(m,parseInt(h.jobNo,10)||0);});return m+1;}
 function newBore(keep){
-  ["cust","village","depth","drillRate","jumpRate","casTotal","casCust","rCo","rCu","rFail","supFt","supRate","labour"].forEach(function(id){$(id).value="";});
+  ["custName","custPhone","village","depth","drillRate","jumpRate","casTotal","casCust","rCo","rCu","rFail","supFt","supRate","labour"].forEach(function(id){$(id).value="";});
+  ER=null;EDIT_ID=null;DIRTY={};
   if(!$("date").value)$("date").value=today();$("jobNo").value=nextJob();
   setSeg("via","Direct");setSeg("dia","");setSeg("casBy","");setSeg("supBy","None");
   if(!keep)delete $("rcpt").dataset.saved;$("err").textContent="";refresh();$("err").textContent="";
 }
+$("date").addEventListener("click",function(){try{this.showPicker&&this.showPicker();}catch(e){}});
 $("date").addEventListener("change",function(){$("jobNo").value=nextJob();refresh();});
 $("btnNew").addEventListener("click",function(){newBore(false);});
 $("btnSave").addEventListener("click",function(){
@@ -332,24 +372,45 @@ $("btnSave").addEventListener("click",function(){
 });
 
 // history
+function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function histRows(){var d=$("histDay").value;return H.map(function(b,i){return i;}).filter(function(i){return !d||H[i].date===d;});}
 function renderHist(){
-  var h="";H.forEach(function(b,i){h+="<tr><td>"+b.id+"</td><td>"+(b.cust||"").replace(/</g,"&lt;")+"</td><td>"+inr(b.total)+'</td><td><button type="button" class="btn alt" data-i="'+i+'" style="padding:6px 10px;font-size:13px">'+T("Open")+'</button></td></tr>';});
-  $("histBody").innerHTML=h||'<tr><td colspan="4">'+T("No bills saved yet.")+'</td></tr>';
+  var cur=$("histDay").value,days=[];H.forEach(function(b){if(b.date&&days.indexOf(b.date)<0)days.push(b.date);});days.sort().reverse();
+  var o='<option value="">'+T("All days")+'</option>';days.forEach(function(d){o+='<option value="'+d+'"'+(d===cur?" selected":"")+'>'+dmy(d)+'</option>';});
+  $("histDay").innerHTML=o;if(days.indexOf(cur)<0)$("histDay").value="";
+  var h="";histRows().forEach(function(i){var b=H[i],c=custOf(b);h+='<tr><td><input type="checkbox" class="hk" data-k="'+i+'" aria-label="Select '+esc(b.id)+'"></td><td>'+esc(b.id)+"</td><td>"+esc(c.name)+(c.phone?'<br><small>'+esc(c.phone)+'</small>':"")+"</td><td>"+inr(b.total)+'</td><td><button type="button" class="btn alt" data-i="'+i+'" style="padding:6px 10px;font-size:13px">'+T("Open")+'</button></td></tr>';});
+  $("histBody").innerHTML=h||'<tr><td colspan="5">'+T("No bills saved yet.")+'</td></tr>';
+  $("chkAll").checked=false;$("histMsg").textContent="";
 }
-$("histBody").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;var x=H[+b.getAttribute("data-i")];
-  $("date").value=x.date;$("jobNo").value=x.jobNo;$("cust").value=x.cust||"";$("village").value=x.village||"";$("depth").value=x.depth||"";
+function checked(){return Array.prototype.map.call($("histBody").querySelectorAll("input[data-k]:checked"),function(c){return +c.getAttribute("data-k");});}
+$("histDay").addEventListener("change",renderHist);
+$("chkAll").addEventListener("change",function(){var v=this.checked;Array.prototype.forEach.call($("histBody").querySelectorAll("input[data-k]"),function(c){c.checked=v;});});
+$("histBody").addEventListener("change",function(ev){if(!ev.target.matches("input[data-k]"))return;var all=$("histBody").querySelectorAll("input[data-k]"),on=$("histBody").querySelectorAll("input[data-k]:checked");$("chkAll").checked=all.length>0&&all.length===on.length;});
+$("histBody").addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;var x=H[+b.getAttribute("data-i")],c=custOf(x);
+  ER=rateOf(x);EDIT_ID=x.id;
+  $("date").value=x.date;$("jobNo").value=x.jobNo;$("custName").value=c.name;$("custPhone").value=c.phone;$("village").value=x.village||"";$("depth").value=x.depth||"";
   $("drillRate").value=x.agreedDrill||"";$("jumpRate").value=x.agreedJump==null?"":x.agreedJump;$("casTotal").value=x.casTotal||"";$("casCust").value=x.casCust||"";
   $("supFt").value=x.supFt||"";$("labour").value=x.lab||"";$("rCo").value="";$("rCu").value="";$("rFail").value="";$("supRate").value="";
   setSeg("via",x.via||"Direct");setSeg("dia",x.dia);setSeg("casBy",x.casBy);setSeg("supBy",x.supBy||"None");
+  DIRTY={};var D=defRates(),eff={drillRate:x.k,jumpRate:x.j,rCo:x.rCo,rCu:x.rCu,rFail:x.rF,supRate:x.supRate};
+  RIDS.forEach(function(id){if(eff[id]!=null&&D[id]!==""&&+eff[id]!==+D[id]){$(id).value=eff[id];DIRTY[id]=true;}});
   refresh();showReceipt(x);$("rcpt").dataset.saved="1";tab("receipt");});
-$("btnClear").addEventListener("click",function(){if(confirm(T("Delete all saved bills from this phone?"))){H=[];save("mbHistory",H);renderHist();}});
-$("btnCsv").addEventListener("click",function(){
+$("btnDelSel").addEventListener("click",function(){var k=checked();if(!k.length){$("histMsg").textContent=T("Tick the bores to delete first.");return;}
+  if(!confirm(T("Delete ")+k.length+T(" selected bill(s) from this phone?")))return;
+  H=H.filter(function(b,i){return k.indexOf(i)<0;});save("mbHistory",H);renderHist();$("histMsg").textContent=T("Deleted ")+k.length+".";});
+function stamp(){var d=new Date(),z=function(v){return String(v).padStart(2,"0");};return z(d.getDate())+"-"+MON[d.getMonth()]+"-"+d.getFullYear()+"_"+z(d.getHours())+z(d.getMinutes())+z(d.getSeconds());}
+$("btnCsv").addEventListener("click",async function(){
+  var k=checked();if(!k.length)k=histRows();if(!k.length){$("histMsg").textContent=T("No bills saved yet.");return;}
   var cols=["Borewell ID","Date","Job No","Customer","Location","Diameter","Depth","Casing By","Total Casing Depth ft","Customer Casing ft (if Both)","Company Casing Rate","Customer Casing Rate","Failed Casing Rate","Support Casing Rate","Support Casing ft","Support By","Agreed Drill Rate","Agreed Jump Rate","Labour","Total Bill"];
   var casMap={Both:"Customer + Company top-up"};
   var rows=[cols.join(",")];
-  H.slice().reverse().forEach(function(b){rows.push([b.id,b.date,b.jobNo,b.cust,b.village,b.dia,b.depth,casMap[b.casBy]||b.casBy,b.casTotal,b.casCust||"",b.rCo,b.rCu,b.rF,b.supFt?b.supRate:"",b.supFt||"",b.supBy==="None"?"":b.supBy,b.agreedDrill||"",b.agreedJump==null?"":b.agreedJump,b.lab||"",Math.round(b.total)].map(function(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(","));});
-  if(NATIVE){window.AndroidPrinter.shareFile("borewell-bills.csv",rows.join("\n"));return;}
-  var blob=new Blob(["\ufeff"+rows.join("\n")],{type:"text/csv"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="borewell-bills.csv";document.body.appendChild(a);a.click();a.remove();
+  k.slice().sort(function(a,b){return b-a;}).forEach(function(i){var b=H[i];rows.push([b.id,b.date,b.jobNo,b.cust,b.village,b.dia,b.depth,casMap[b.casBy]||b.casBy,b.casTotal,b.casCust||"",b.rCo,b.rCu,b.rF,b.supFt?b.supRate:"",b.supFt||"",b.supBy==="None"?"":b.supBy,b.agreedDrill||"",b.agreedJump==null?"":b.agreedJump,b.lab||"",Math.round(b.total)].map(function(v){v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(","));});
+  var day=$("histDay").value,name="MB-Bills_"+(day?dmy(day):"All-days")+"_exported_"+stamp()+".csv",txt=rows.join("\n");
+  if(NATIVE){window.AndroidPrinter.shareFile(name,txt);return;}
+  var blob=new Blob(["\ufeff"+txt],{type:"text/csv"});
+  try{var f=new File([blob],name,{type:"text/csv"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return;}}catch(e){if(e&&e.name==="AbortError")return;}
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  $("histMsg").textContent=T("Saved ")+name;
 });
 
 // settings
@@ -408,7 +469,7 @@ function waText(b){
   L.push(T("Bill No")+": INV-"+b.id.slice(3));
   L.push(T("Date")+": "+dmy(b.date));
   L.push(T("Borewell")+": "+b.id);
-  if(b.cust)L.push(T("Customer")+": "+b.cust);
+  var cp=custOf(b);if(cp.name)L.push(T("Customer")+": "+cp.name);if(cp.phone)L.push(T("Phone")+": "+cp.phone);
   if(b.village)L.push(T("Village")+": "+b.village);
   L.push(T("Bore")+": "+T(b.dia)+" • "+b.depth+" "+T("ft"));
   if(b.casTotal>0)L.push(T("Casing")+": "+(b.size?T(b.size)+" • ":"")+b.casTotal+" "+T("ft"));
@@ -461,64 +522,74 @@ $("qrFile").addEventListener("change",function(){var fl=this.files&&this.files[0
   rd.readAsDataURL(fl);this.value="";});
 $("btnQrDel").addEventListener("click",function(){delete S.qr;save("mbSettings",S);loadQr();showBillImg();$("qrMsg").textContent=T("QR code removed.");});
 $("upiId").addEventListener("change",function(){S.upiId=this.value.trim();save("mbSettings",S);showBillImg();});
+function numWords(n){n=Math.round(n);if(n===0)return "Zero";
+  var o=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"],t=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+  function two(v){return v<20?o[v]:t[Math.floor(v/10)]+(v%10?"-"+o[v%10]:"");}
+  function three(v){var h=Math.floor(v/100),r=v%100;return (h?o[h]+" Hundred"+(r?" ":""):"")+(r?two(r):"");}
+  var p=[],cr=Math.floor(n/1e7),lk=Math.floor(n/1e5)%100,th=Math.floor(n/1e3)%100,rest=n%1000;
+  if(cr)p.push(three(cr)+" Crore");if(lk)p.push(two(lk)+" Lakh");if(th)p.push(two(th)+" Thousand");if(rest)p.push(three(rest));return p.join(" ");}
 function billCanvas(b){
-  var W=760,P=28,cv=document.createElement("canvas"),x=cv.getContext("2d");
-  var F="'Noto Sans Telugu','Noto Sans',Roboto,sans-serif",G="#1B4D42",GL="#DDEBE6",Y="#FFF2CC";
-  var rows=[];
-  b.slabs.forEach(function(q){rows.push([T("Drilling ")+q.from+"–"+q.to+" "+T("ft"),q.ft,q.rate,q.amt]);});
-  if(b.coFt)rows.push([T("Casing – Company")+" ("+T(b.size)+")",b.coFt,b.rCo,b.coAmt]);
-  if(b.cuFt)rows.push([T("Casing – Customer")+" ("+T(b.size)+")",b.cuFt,b.rCu,b.cuAmt]);
-  if(b.fFt)rows.push([T("Casing – Failed")+" ("+T(b.size)+")",b.fFt,b.rF,b.fAmt]);
-  if(b.supFt)rows.push([T("Support casing")+" ("+T(b.supBy)+")",b.supFt,b.supRate,b.sup]);
-  if(b.lab)rows.push([T("Labour"),"","",b.lab]);
-  var info=[[T("Bill No"),"INV-"+b.id.slice(3)],[T("Date"),dmy(b.date)],[T("Bore"),T(b.dia)+" • "+b.depth+" "+T("ft")]];
-  if(b.casTotal>0)info.push([T("Casing"),(b.size?T(b.size)+" • ":"")+b.casTotal+" "+T("ft")]);
-  if(b.cust)info.push([T("Customer"),b.cust]);if(b.village)info.push([T("Village"),b.village]);info.push([T("Borewell"),b.id]);
-  var RH=46,hasQr=!!(QRIMG&&QRIMG.complete&&QRIMG.naturalWidth),HO=(S.gstin&&S.phone)?22:0,H=150+HO+Math.ceil(info.length/2)*40+30+RH*(rows.length+2)+90+(hasQr?250:0);
-  var sc=2;cv.width=W*sc;cv.height=H*sc;x.scale(sc,sc);
-  x.fillStyle="#fff";x.fillRect(0,0,W,H);
-  // header band with drill icon
-  x.fillStyle=G;x.fillRect(0,0,W,110+HO);
-  var hasLogo=!!(LOGOIMG&&LOGOIMG.complete&&LOGOIMG.naturalWidth),TX=hasLogo?P+96:P+70;
-  if(hasLogo){var ls=82,la=LOGOIMG.naturalWidth/LOGOIMG.naturalHeight,lw=la>=1?ls-8:(ls-8)*la,lh=la>=1?(ls-8)/la:ls-8;
-    x.fillStyle="#fff";x.fillRect(P-6,14,ls,ls);x.drawImage(LOGOIMG,P-6+(ls-lw)/2,14+(ls-lh)/2,lw,lh);}
-  else{x.fillStyle="#fff";x.fillRect(P+22,18,8,52);x.fillRect(P,22,52,7);
-  x.fillStyle="#FFE08A";x.beginPath();x.moveTo(P+12,70);x.lineTo(P+40,70);x.lineTo(P+26,94);x.closePath();x.fill();}
-  x.fillStyle="#fff";x.font="bold 26px "+F;x.textBaseline="top";x.fillText(S.company,TX,18,W-TX-20);
-  x.font="15px "+F;x.fillText(S.address||"",TX,54,W-TX-20);if(S.phone){x.font="bold 16px "+F;x.fillText("Ph: "+S.phone,TX,78,W-TX-20);}
-  if(S.gstin){x.font="bold 16px "+F;x.fillText("GSTIN: "+S.gstin,TX,S.phone?100:78,W-TX-20);}
-  // title
-  x.fillStyle=G;x.font="bold 22px "+F;x.textAlign="center";x.fillText(T("BOREWELL BILL"),W/2,124+HO);x.textAlign="left";
+  var W=760,P=26,IW=W-2*P,cv=document.createElement("canvas"),x=cv.getContext("2d");
+  var F="'Noto Sans Telugu','Noto Sans',Roboto,Arial,sans-serif",G="#1B4D42",GL="#DDEBE6",Y="#FFF2CC",LC="#9AA5A1";
+  var sc=2;cv.width=W*sc;cv.height=3200*sc;x.scale(sc,sc);x.textBaseline="middle";
+  x.fillStyle="#fff";x.fillRect(0,0,W,3200);
+  function txt(t,X,Y,font,col,al,mw){x.font=font+" "+F;x.fillStyle=col||"#111";x.textAlign=al||"left";if(mw)x.fillText(String(t),X,Y,mw);else x.fillText(String(t),X,Y);x.textAlign="left";}
+  function lines(t,font,mw){x.font=font+" "+F;var out=[],ln="";String(t).split(" ").forEach(function(w){var tr=ln?ln+" "+w:w;if(x.measureText(tr).width>mw&&ln){out.push(ln);ln=w;}else ln=tr;});if(ln)out.push(ln);return out;}
+  var y=P+10;
+  // header
+  var hasLogo=!!(LOGOIMG&&LOGOIMG.complete&&LOGOIMG.naturalWidth),LS=76;
+  if(hasLogo){var la=LOGOIMG.naturalWidth/LOGOIMG.naturalHeight,lw=la>=1?LS:LS*la,lh=la>=1?LS/la:LS;x.drawImage(LOGOIMG,P+14+(LS-lw)/2,y+(LS-lh)/2,lw,lh);}
+  var cx=hasLogo?W/2+40:W/2,mw=hasLogo?IW-LS*2-30:IW-30;
+  lines(S.company,"bold 28px",mw).forEach(function(l){txt(l,cx,y+16,"bold 28px",G,"center",mw);y+=34;});
+  var sub=[];if(S.address)sub=sub.concat(lines(S.address,"15px",mw));
+  var pg=[];if(S.phone)pg.push("Ph: "+S.phone);if(S.gstin)pg.push("GSTIN: "+S.gstin);
+  if(pg.length){var j=pg.join("  |  ");x.font="15px "+F;if(x.measureText(j).width>mw)sub=sub.concat(pg);else sub.push(j);}
+  sub.forEach(function(l){txt(l,cx,y+10,"15px","#222","center",mw);y+=22;});
+  y=(hasLogo?Math.max(y,P+10+LS):y)+10;
+  var tg=T("BILL");x.font="bold 17px "+F;var tw=x.measureText(tg).width+46;
+  x.fillStyle=G;x.fillRect(W/2-tw/2,y,tw,30);txt(tg,W/2,y+15,"bold 17px","#fff","center");y+=42;
+  x.fillStyle=G;x.fillRect(P+10,y,IW-20,3);y+=16;
   // info grid
-  var y=160+HO,cw=(W-2*P)/2;
-  info.forEach(function(it,k){var cx=P+(k%2)*cw,cy=y+Math.floor(k/2)*40;
-    x.fillStyle=GL;x.fillRect(cx,cy,cw-8,34);x.fillStyle="#555";x.font="13px "+F;x.fillText(it[0],cx+8,cy+3);
-    x.fillStyle="#111";x.font="bold 15px "+F;x.fillText(String(it[1]),cx+8,cy+17,cw-24);});
-  y+=Math.ceil(info.length/2)*40+20;
-  // table
-  var cols=[P,P+330,P+440,P+560,W-P],hd=[T("Description"),T("Qty (ft)"),T("Rate ₹"),T("Amount ₹")];
-  function cell(t,c,yy,bold,color,right){x.fillStyle=color||"#111";x.font=(bold?"bold ":"")+"16px "+F;
-    if(right){x.textAlign="right";x.fillText(String(t),cols[c+1]-10,yy+14,cols[c+1]-cols[c]-16);x.textAlign="left";}
-    else x.fillText(String(t),cols[c]+10,yy+14,cols[c+1]-cols[c]-16);}
-  x.fillStyle=G;x.fillRect(P,y,W-2*P,RH);hd.forEach(function(h,c){cell(h,c,y,true,"#fff",c>0);});y+=RH;
-  rows.forEach(function(r,k){if(k%2){x.fillStyle="#F4F8F6";x.fillRect(P,y,W-2*P,RH);}
-    cell(r[0],0,y);cell(r[1],1,y,false,null,true);cell(r[2]===""?"":inr(r[2]),2,y,false,null,true);cell(inr(r[3]),3,y,true,null,true);
-    x.strokeStyle="#D5E0DC";x.beginPath();x.moveTo(P,y+RH);x.lineTo(W-P,y+RH);x.stroke();y+=RH;});
-  x.fillStyle=Y;x.fillRect(P,y,W-2*P,RH+6);x.strokeStyle=G;x.lineWidth=2;x.strokeRect(P,y,W-2*P,RH+6);x.lineWidth=1;
-  x.fillStyle=G;x.font="bold 20px "+F;x.fillText(T("Grand total"),cols[0]+10,y+14);
-  x.textAlign="right";x.fillText("₹ "+inr(b.total),cols[4]-10,y+14);x.textAlign="left";
-  x.strokeStyle="#999";x.strokeRect(P,y-RH*(rows.length+1),W-2*P,RH*(rows.length+1)+RH+6);
-  y+=RH+24;
-  if(hasQr){var qs=210;x.fillStyle="#F4F8F6";x.fillRect(P,y,W-2*P,qs+20);x.strokeStyle="#D5E0DC";x.strokeRect(P,y,W-2*P,qs+20);
-    var ar=QRIMG.naturalWidth/QRIMG.naturalHeight,qw=ar>=1?qs:qs*ar,qh=ar>=1?qs/ar:qs;
-    x.fillStyle="#fff";x.fillRect(P+10,y+10,qs,qs);x.drawImage(QRIMG,P+10+(qs-qw)/2,y+10+(qs-qh)/2,qw,qh);
-    var tx=P+qs+34;x.fillStyle=G;x.font="bold 22px "+F;x.fillText(T("Scan & pay with any UPI app"),tx,y+40,W-tx-P-10);
-    x.fillStyle="#555";x.font="16px "+F;x.fillText(T("Amount to pay"),tx,y+90);
-    x.fillStyle="#111";x.font="bold 30px "+F;x.fillText("₹ "+inr(b.total),tx,y+112);
-    if(S.upiId){x.fillStyle="#333";x.font="16px "+F;x.fillText("UPI: "+S.upiId,tx,y+166,W-tx-P-10);}
-    y+=qs+20+16;}
-  x.textAlign="center";x.fillStyle=G;x.font="bold 16px "+F;x.fillText(T("Thank you")+" 🙏",W/2,y+30);x.textAlign="left";
-  return cv;
+  var cp=custOf(b),info=[[T("Bill No"),"INV-"+b.id.slice(3)],[T("Date"),dmy(b.date)]];
+  if(cp.name||cp.phone){info.push([T("Customer"),cp.name||"—"]);info.push([T("Phone"),cp.phone||"—"]);}
+  info.push([T("Village"),b.village||"—"]);info.push([T("Borewell"),b.id]);
+  info.push([T("Bore"),T(b.dia)+" · "+b.depth+" "+T("ft")]);info.push([T("Casing"),b.casTotal>0?((b.size?T(b.size)+" · ":"")+b.casTotal+" "+T("ft")):"—"]);
+  var IH=38,L=P+10,R=W-P-10,half=(R-L)/2;x.strokeStyle=LC;x.lineWidth=1.2;
+  for(var k=0;k<info.length;k++){var c=k%2,rr=Math.floor(k/2),X=L+c*half,Y0=y+rr*IH;x.strokeRect(X,Y0,half,IH);
+    x.font="15px "+F;var lab=info[k][0]+": ",lw2=x.measureText(lab).width;txt(lab,X+10,Y0+IH/2,"15px","#333");txt(info[k][1],X+10+lw2,Y0+IH/2,"bold 15px","#111","left",half-20-lw2);}
+  y+=Math.ceil(info.length/2)*IH+16;
+  // items
+  var rows=[],no=0;
+  b.slabs.forEach(function(q){rows.push([++no,T("Drilling ")+q.from+"–"+q.to+" "+T("ft"),q.ft,q.rate,q.amt]);});
+  if(b.coFt)rows.push([++no,T("Casing – Company")+" ("+T(b.size)+")",b.coFt,b.rCo,b.coAmt]);
+  if(b.cuFt)rows.push([++no,T("Casing – Customer")+" ("+T(b.size)+")",b.cuFt,b.rCu,b.cuAmt]);
+  if(b.fFt)rows.push([++no,T("Casing – Failed")+" ("+T(b.size)+")",b.fFt,b.rF,b.fAmt]);
+  if(b.supFt)rows.push([++no,T("Support casing")+" ("+T(b.supBy)+")",b.supFt,b.supRate,b.sup]);
+  if(b.lab)rows.push([++no,T("Labour charges"),"","",b.lab]);
+  var C=[L,L+44,L+374,L+470,L+566,R],RH=40,top=y;
+  function grid(yy,h){x.strokeStyle=LC;x.strokeRect(L,yy,R-L,h);for(var i=1;i<C.length-1;i++){x.beginPath();x.moveTo(C[i],yy);x.lineTo(C[i],yy+h);x.stroke();}}
+  function row(v,yy,font,col){[0,2,3,4].forEach(function(i){if(v[i]!==""&&v[i]!=null)txt(v[i],C[i+1]-9,yy+RH/2,font,col,"right",C[i+1]-C[i]-14);});txt(v[1],C[1]+9,yy+RH/2,font,col,"left",C[2]-C[1]-14);}
+  x.fillStyle=GL;x.fillRect(L,y,R-L,RH);grid(y,RH);
+  var hd=["#",T("Description"),T("Qty (ft)"),T("Rate ₹"),T("Amount ₹")];
+  hd.forEach(function(h,i){txt(h,(C[i]+C[i+1])/2,y+RH/2,"bold 15px",G,"center",C[i+1]-C[i]-8);});y+=RH;
+  rows.forEach(function(r){grid(y,RH);row([r[0],r[1],r[2],r[3]===""?"":inr(r[3]),inr(r[4])],y,"16px","#111");y+=RH;});
+  x.fillStyle=Y;x.fillRect(L,y,R-L,RH+6);grid(y,RH+6);
+  txt(T("TOTAL"),C[1]+9,y+(RH+6)/2,"bold 19px","#111");txt("₹ "+inr(b.total),C[5]-9,y+(RH+6)/2,"bold 20px","#111","right");
+  y+=RH+6;x.strokeStyle=G;x.lineWidth=2;x.strokeRect(L,top,R-L,y-top);x.lineWidth=1.2;
+  y+=22;txt("Rupees "+numWords(b.total)+" only",L,y,"italic 16px","#222","left",R-L);y+=26;
+  // QR
+  var hasQr=!!(QRIMG&&QRIMG.complete&&QRIMG.naturalWidth);
+  if(hasQr){var qs=170,ar=QRIMG.naturalWidth/QRIMG.naturalHeight,qw=ar>=1?qs:qs*ar,qh=ar>=1?qs/ar:qs;
+    x.strokeStyle=LC;x.strokeRect(L,y,qs+16,qs+16);x.drawImage(QRIMG,L+8+(qs-qw)/2,y+8+(qs-qh)/2,qw,qh);
+    var tx=L+qs+36;txt(T("Scan to pay with any UPI app"),tx,y+34,"16px","#222","left",R-tx);
+    if(S.upiId)txt(S.upiId,tx,y+60,"bold 17px","#111","left",R-tx);
+    txt(T("Amount to pay")+": ₹ "+inr(b.total),tx,y+98,"bold 19px",G,"left",R-tx);
+    txt(T("Thank you")+" 🙏",tx,y+140,"16px","#222","left",R-tx);y+=qs+16+18;}
+  else{txt(T("Thank you")+" 🙏",W/2,y+10,"bold 17px",G,"center");y+=36;}
+  y+=P-6;
+  x.strokeStyle=G;x.lineWidth=3;x.strokeRect(P-12,P-12,W-2*P+24,y-P+12);
+  var H=y+P-6,out=document.createElement("canvas");out.width=W*sc;out.height=H*sc;var o=out.getContext("2d");o.fillStyle="#fff";o.fillRect(0,0,out.width,out.height);o.drawImage(cv,0,0);
+  return out;
 }
 function showBillImg(){if(!CUR)return;try{$("billImg").src=billCanvas(CUR).toDataURL("image/png");$("billImg").style.display="block";}catch(e){}}
 $("btnImg").addEventListener("click",async function(){
