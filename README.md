@@ -89,6 +89,17 @@ Tap the language button in the header to switch everything to Telugu:
 4. When the customer pays, tap **+ Add payment** and save. The receipt is emailed automatically.
 5. At 11:59 PM the reports arrive in Gmail.
 
+### Bill from bore logs
+The drillers fill the **Bore Log app** first. Its logs are saved in the "Bore Logs" tab of the same Google Sheet. The Bill app can read them (read only) and turn one into a bill:
+1. Bores → Entry → **📋 Bill from bore logs**.
+2. Choose **From date** and **To date** (today by default) and tap **⤓ Load bore logs**. Bores already billed are hidden unless you untick **Hide bores already billed**.
+3. Tap **Bill this bore →** on the bore you want to bill.
+4. The bill fills in with the **same Borewell ID** as the bore log, the date, customer (matched by phone or name in the customer list; a new customer is added if not found), bore village, depth, casing (Company, Customer or Both from the company/customer casing feet), support casing (set to Company) and filter casing (as an extra charge: pipes × **Filter casing ₹ per pipe** from Settings, or type it if the rate is 0). Rates come from Settings, as for any new bill.
+5. **No phone in the bore log?** The customer form opens by itself (or tap **📞 Add phone** under the customer). Type the number or tap **📇 Pick from phone contacts** (Android), then **Save**; you go straight back to the bill. If the bore log has no customer at all, the **Add customer** form opens the same way. The phone is saved in the customer list, so next time it fills in automatically.
+6. Pick the **diameter**, check the yellow note at the top for anything to fill, then tap **Save & receipt**. The bore now shows **Billed ✓**.
+
+<img src="docs/images/19-bill-from-bore-logs.png" alt="Bill from bore logs" width="250">
+
 **Rules**
 - A customer is required for every bore and payment. Name and phone are required for a customer, and a phone number can belong to only one customer.
 - The bore village (where drilled) is separate from the customer's home village.
@@ -366,6 +377,8 @@ A GET on `/exec` returns status: version, emails left, reportsOn, boresInSheet, 
 | 51–56 | Customers first, customer master with contacts, customer dropdown in bore and payment entry, Normal/Agent, separate bore village, customer details with collapsible lists, payments in bore statement |
 | 57–59 | Audit fixes, storage meter, Restore from Google Sheet, phone code for IDs, version number, header and Settings button tidy-up |
 | 64 | Settle up: close a customer's balance with a final payment and a settle-up discount |
+| 65 | Bill from bore logs: load the Bore Log app's logs from the Google Sheet by date and turn one into a bill (script 66) |
+| 66 | Add a missing customer or phone number while billing (📞 Add phone, pick from contacts, back to the bill) |
 | 63 | Reset filters button on Customers, Bore History, Bore Reports, Payment History and Payment Reports |
 | 61–62 | Settings tab in the Google Sheet as the master copy; phones load it one way |
 | 60 | Large storage (about 20 times more room); Android internet permission fixed (emails now send) |
