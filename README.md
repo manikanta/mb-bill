@@ -1,6 +1,6 @@
 # Manikanta Borewells Bill App: Guide
 
-**Version:** 60 (18-Dec-2026) · **Company:** Manikanta Borewells Pvt Ltd
+**Version:** 64 (18-Dec-2026) · **Company:** Manikanta Borewells Pvt Ltd
 
 This guide explains how the app works, how to update and look after it, what it can and cannot do on each device, and where to make future changes. Keep it in both GitHub repositories as `README.md`.
 
@@ -128,6 +128,7 @@ Agreed rates typed on the Entry screen (shown in yellow) override the defaults f
 - A payment can be linked to one bore (optional). The bore then shows paid and due.
 - Editing a customer's name or phone updates all their bores and payments.
 - A customer with bores or payments cannot be deleted.
+- **Settle up:** when a customer pays a little less (or rounds down) and you want to close the account, open the customer and tap **🤝 Settle up**. Enter the final payment (if any), how it was paid and a note. The app saves the payment plus a **Settle-up discount** for the rest, so the balance becomes ₹0. Both are emailed (`PAYMENT ...` and `SETTLE-UP ...`). The discount is **not** counted as money received in reports; it shows in its own "Settle-up discount" column, and in the customer balances CSV.
 - Dues PDF: page 1 lists every selected customer with billed, paid and balance; then each customer's account with a running balance.
 
 **Dues PDF example:**
@@ -166,6 +167,7 @@ All emails go **only** to `manikantaborewells3699@gmail.com` (set in the script 
 | Borewell/Weekly reports | `Week Bores Drilling` |
 | Borewell/Monthly reports | `Month Bores Drilling` |
 | Borewell/Payments | `PAYMENT Paid Balance` |
+| Borewell/Settle-ups | `SETTLE-UP Discount` |
 | Borewell/Payment reports | `Payments Count Total` |
 | Borewell/Dues | `DUES` |
 
@@ -190,6 +192,7 @@ All emails go **only** to `manikantaborewells3699@gmail.com` (set in the script 
 |---|---|---|
 | Phone storage | Instantly | (this is the working copy) |
 | Google Sheet (`Bores`, `Payments`) | On every save, update or delete | Settings → **Restore bores & payments from Google Sheet** |
+| Google Sheet (`Settings` tab) – **master copy of rates and company details** | You edit the **Value** column in the Sheet (one way: Sheet → phones; phones never write here) | Settings → **Load latest settings from Google Sheet** (shows what will change first). Email link and key, auto-email, phone code and printer width stay per phone. Run `setupSettingsSheet` once in the script to create the tab. |
 | Gmail nightly backup CSVs | Every night | Bores → History → Import bills from CSV; Payments → History → Import payments from CSV |
 | Your own CSV exports | When you export | Same import buttons; Customers has Import customers (CSV) |
 
@@ -249,6 +252,7 @@ Raise `APPVER` in `index.html` and `SCRIPT_VERSION` in the script for every rele
 ## 12. Settings and settings.properties
 - Settings can be changed on the phone (Settings → Save settings).
 - `settings.properties` holds the defaults shipped with the app: company details, rates, labour, extra and discount reasons, theme, print width and language, goods items, email link and auto-email.
+- **Best way to change rates for all phones:** edit the `Settings` tab in the Google Sheet, then tap **Load latest settings from Google Sheet** on each phone.
 - Defaults are applied on first install, or when `version=` in the file is raised, or with **Reload defaults from settings file**.
 - `mailKey` must stay empty in this file.
 
@@ -325,6 +329,7 @@ When asking a developer or AI assistant for a change, share this guide, the curr
 | `sync` / `paysync` | Bulk save, no email |
 | `dues` | Email the dues PDF |
 | `export` | Return all bores and payments as CSV (Restore) |
+| `setload` | Return the settings from the `Settings` tab (read only) |
 
 A GET on `/exec` returns status: version, emails left, reportsOn, boresInSheet, paymentsInSheet.
 
@@ -360,4 +365,7 @@ A GET on `/exec` returns status: version, emails left, reportsOn, boresInSheet, 
 | 48–50 | Payments (entry, history, reports), customer summary, dues PDF by WhatsApp or email, phone filter |
 | 51–56 | Customers first, customer master with contacts, customer dropdown in bore and payment entry, Normal/Agent, separate bore village, customer details with collapsible lists, payments in bore statement |
 | 57–59 | Audit fixes, storage meter, Restore from Google Sheet, phone code for IDs, version number, header and Settings button tidy-up |
+| 64 | Settle up: close a customer's balance with a final payment and a settle-up discount |
+| 63 | Reset filters button on Customers, Bore History, Bore Reports, Payment History and Payment Reports |
+| 61–62 | Settings tab in the Google Sheet as the master copy; phones load it one way |
 | 60 | Large storage (about 20 times more room); Android internet permission fixed (emails now send) |
