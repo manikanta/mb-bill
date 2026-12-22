@@ -402,7 +402,7 @@ function T(x){return LANG==="te"&&TE[x]?TE[x]:x;}
 var ORIG=new WeakMap();
 function applyLang(){document.documentElement.lang=LANG==="te"?"te":"en";var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),nd;while((nd=w.nextNode())){var p=nd.parentNode;if(!p||/^(SCRIPT|PRE|OPTION|OPTGROUP|STYLE)$/.test(p.nodeName)||p.id==="hdrBw"||p.id==="btnLang")continue;if(!ORIG.has(nd))ORIG.set(nd,nd.nodeValue);var en=ORIG.get(nd),k=en.trim();if(!k)continue;nd.nodeValue=(LANG==="te"&&TE[k])?en.replace(k,TE[k]):en;}Array.prototype.forEach.call(document.querySelectorAll("select option"),function(o){var t=o.textContent.trim();if(!o.dataset.en&&TE[t])o.dataset.en=t;if(o.dataset.en)o.textContent=LANG==="te"?(TE[o.dataset.en]||o.dataset.en):o.dataset.en;});Array.prototype.forEach.call(document.querySelectorAll("input[placeholder]"),function(i){if(!i.dataset.ph)i.dataset.ph=i.placeholder;i.placeholder=T(i.dataset.ph);});var rc=document.getElementById("rcpt");if(rc&&!rc.dataset.saved&&rc.textContent.indexOf("BOREWELL")<0)rc.textContent=LANG==="te"?"ముందుగా నమోదు ట్యాబ్ పూరించండి.":"Fill the Entry tab first.";var b=document.getElementById("btnLang");if(b)b.textContent=LANG==="te"?"English":"తెలుగు";}
 var DEF={company:"MANIKANTA BOREWELLS PVT LTD",address:"5-6 Putrela, Vissannapeta Mdl, NTR Dt, AP 521227",phone:"9866637165",gstin:"",BaseDepth:300,SlabSize:100,JumpDirect:10,JumpAgent:5,Rate65:95,Rate8:110,CoCasing7:450,CoCasing10:650,CuCasing7:100,CuCasing10:150,FailCasing7:120,FailCasing10:160,CoSupportRate:350,CuSupportRate:80,FilterPipeRate:0,Labour:1000,ExtraReasons:"Transport,Extra pipe,Water flushing,Night work,Other",DiscReasons:"Round off,Regular customer,Through agent,Failed bore,Other",width:32,theme:"green",printLang:"Both",devCode:"",PayItems:"Diesel,Casing pipes,Bits & hammers,Other",autoMail:"Yes",mailUrl:"https://script.google.com/macros/s/AKfycbzPbLxHSnNRd4hTyZ98Xjr0BYrgDhpABCywbIvF5fcPChPRHxSz9MOXS4IZVarpleXP/exec",mailKey:""};
-var LABELS={company:"Company name (receipt)",address:"Address line",phone:"Company phone number(s)",gstin:"GSTIN",BaseDepth:"Base depth at normal rate (ft)",SlabSize:"Jump slab size (ft)",JumpDirect:"Jump rate – direct (₹/ft per slab)",JumpAgent:"Jump rate – via agent",Rate65:"Default drill rate 6.5 inch",Rate8:"Default drill rate 8 inch",CoCasing7:"Company casing 7 inch ₹/ft",CoCasing10:"Company casing 10 inch ₹/ft",CuCasing7:"Customer casing 7 inch ₹/ft",CuCasing10:"Customer casing 10 inch ₹/ft",FailCasing7:"Failed casing 7 inch ₹/ft",FailCasing10:"Failed casing 10 inch ₹/ft",CoSupportRate:"Company support casing ₹/ft",CuSupportRate:"Customer support casing ₹/ft",FilterPipeRate:"Filter casing ₹ per pipe (bills from bore logs; 0 = type it each time)",Labour:"Default labour charges ₹ (per bore)",ExtraReasons:"Extra charge reasons (separate with commas)",DiscReasons:"Discount reasons (separate with commas)",width:"Printer characters per line (58mm=32, 80mm=48)",theme:"App colour theme",printLang:"Thermal print language",devCode:"Phone code for IDs (only if 2 phones enter bores, e.g. A on one phone, B on the other)",PayItems:"Goods customers can give as payment (separate with commas)",autoMail:"Email each saved bore automatically (Yes/No)",mailUrl:"Email link (Google script web app URL)",mailKey:"Email key (same as in the Google script)"};
+var LABELS={company:"Company name (receipt)",address:"Address line",phone:"Company phone number(s)",gstin:"GSTIN",BaseDepth:"Base depth at normal rate (ft)",SlabSize:"Jump slab size (ft)",JumpDirect:"Jump rate – direct (₹/ft per slab)",JumpAgent:"Jump rate – via agent",Rate65:"Default drill rate 6.5 inch",Rate8:"Default drill rate 8 inch",CoCasing7:"Company casing 7 inch ₹/ft",CoCasing10:"Company casing 10 inch ₹/ft",CuCasing7:"Customer casing 7 inch ₹/ft",CuCasing10:"Customer casing 10 inch ₹/ft",FailCasing7:"Failed casing 7 inch ₹/ft",FailCasing10:"Failed casing 10 inch ₹/ft",CoSupportRate:"Company support casing ₹/ft",CuSupportRate:"Customer support casing ₹/ft",FilterPipeRate:"Filter casing ₹ per pipe (bills from bore logs; 0 = type it each time)",Labour:"Default labour charges ₹ (per bore)",ExtraReasons:"Extra charge reasons (separate with commas)",DiscReasons:"Discount reasons (separate with commas)",width:"Printer characters per line (58mm=32, 80mm=48)",theme:"App colour theme",printLang:"Thermal print language",devCode:"Phone code for IDs – a different letter on each phone (A, B …), e.g. BW-22Dec2026-A3",PayItems:"Goods customers can give as payment (separate with commas)",autoMail:"Email each saved bore automatically (Yes/No)",mailUrl:"Email link (Google script web app URL)",mailKey:"Email key (same as in the Google script)"};
 var HADSET=localStorage.getItem("mbSettings")!==null;
 var S=load("mbSettings",DEF); Object.keys(DEF).forEach(function(k){if(S[k]===undefined)S[k]=DEF[k];}); if(!S.mailUrl)S.mailUrl=DEF.mailUrl;
 var H=load("mbHistory",[]);
@@ -432,7 +432,7 @@ var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"
 function devC(){return String(S.devCode||"").replace(/[^A-Za-z]/g,"").toUpperCase().slice(0,2);}
 function idCode(id){var m=/-([A-Z]*)\d+$/.exec(String(id||""));return m?m[1]:"";}
 var FROMLOG=null;
-function bwId(){var d=$("date").value,j=$("jobNo").value;if(!d||!j)return "";if(FROMLOG&&FROMLOG.date===d&&String(FROMLOG.job)===String(parseInt(j,10)))return FROMLOG.id;var p=d.split("-");return "BW-"+p[0].slice(2)+MON[+p[1]-1]+p[2]+"-"+devC()+parseInt(j,10);}
+function bwId(){var d=$("date").value,j=$("jobNo").value;if(!d||!j)return "";if(FROMLOG&&FROMLOG.date===d&&String(FROMLOG.job)===String(parseInt(j,10)))return FROMLOG.id;var p=d.split("-");return "BW-"+p[2]+MON[+p[1]-1]+p[0]+"-"+devC()+parseInt(j,10);}
 function dmy(d){if(!d)return "";var p=d.split("-");return p[2]+"-"+MON[+p[1]-1]+"-"+p[0];}
 
 function calc(){
@@ -585,7 +585,10 @@ Array.prototype.forEach.call(document.querySelectorAll("nav .secrow button"),fun
 $("btnGear").addEventListener("click",function(){tab($("tab-settings").classList.contains("hidden")?"settings":"entry");});
 
 function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
-function nextJob(){var dt=$("date").value,m=0,dc=devC();H.forEach(function(h){if(h.date===dt&&idCode(h.id)===dc)m=Math.max(m,parseInt(h.jobNo,10)||0);});return m+1;}
+function nextJob(){var dt=$("date").value,m=0,dc=devC();H.forEach(function(h){if(h.date===dt&&idCode(h.id)===dc)m=Math.max(m,parseInt(h.jobNo,10)||0);});
+  /* bores already booked in the Bore Log app that day (same Bore ID format) */
+  if(dt&&typeof BLOGS!=="undefined"){var p=dt.split("-"),pre="BW-"+p[2]+MON[+p[1]-1]+p[0]+"-"+dc;BLOGS.forEach(function(l){var id=String(l.id||"");if(id.indexOf(pre)===0&&/^\d+$/.test(id.slice(pre.length)))m=Math.max(m,parseInt(id.slice(pre.length),10));});}
+  return m+1;}
 function newBore(keep){
   if(typeof fillCustList==="function"&&$("custList"))fillCustList();
   ["custName","custPhone","village","depth","drillRate","jumpRate","casTotal","casCust","rCo","rCu","rFail","supFt","supRate","labour","fltPipes","fltRate","cdL","cdAmt","extraAmt","extraNote","discAmt","discNote"].forEach(function(id){$(id).value="";});DAUTO=false;setAdj(false);
@@ -1300,7 +1303,7 @@ function balCol(v){return v>0?"var(--bad)":v<0?"#1E3A8A":"#2E7D32";}
 // ---------- entry ----------
 var PMODE="Cash",PEDIT=null,PCUR=null;
 function payItems(){return chipList(S.PayItems||"Diesel,Casing pipes,Other");}
-function payIdFor(d){if(!d)return "";var p=d.split("-"),pre="PAY-"+p[0].slice(2)+MON[+p[1]-1]+p[2]+"-"+devC(),m=0;PAYS.forEach(function(x){if(x.id&&x.id.indexOf(pre)===0){var rest=x.id.slice(pre.length);if(/^\d+$/.test(rest))m=Math.max(m,parseInt(rest));}});return pre+(m+1);}
+function payIdFor(d){if(!d)return "";var p=d.split("-"),pre="PAY-"+p[2]+MON[+p[1]-1]+p[0]+"-"+devC(),m=0;PAYS.forEach(function(x){if(x.id&&x.id.indexOf(pre)===0){var rest=x.id.slice(pre.length);if(/^\d+$/.test(rest))m=Math.max(m,parseInt(rest));}});return pre+(m+1);}
 function setPMode(v){PMODE=v;Array.prototype.forEach.call($("pModeSeg").querySelectorAll("button"),function(b){b.classList.toggle("on",b.getAttribute("data-v")===v);});
   $("pGoods").style.display=v==="Goods"?"":"none";$("pAmtL").firstChild.nodeValue=T(v==="Goods"?"Value of goods ₹ ":"Amount ₹ ");pRefresh();}
 function fillPItems(){var cur=$("pItem").value;$("pItem").innerHTML='<option value="">'+T("Pick item")+'</option>'+payItems().map(function(i){return '<option value="'+esc(i).replace(/"/g,"&quot;")+'">'+esc(T(i))+'</option>';}).join("");if(cur)$("pItem").value=cur;}
@@ -1575,7 +1578,18 @@ $("cPdf").addEventListener("click",function(){var L=custLedger().filter(function
 // ===================== CUSTOMER MASTER =====================
 function canPick(){return (!!window.AndroidPrinter&&typeof window.AndroidPrinter.pickContact==="function")||("contacts" in navigator&&"select" in navigator.contacts);}
 var CUSTS=load("mbCustomers",[]);
-function saveCusts(){save("mbCustomers",CUSTS);}
+function saveCusts(){save("mbCustomers",CUSTS);custPush();}
+/* customers -> Google Sheet "Customers" tab (so the Bore Log app can pick them). Only changes: new / edited customers are
+   added or updated by key; customers deleted (or renamed) on this phone since the last upload are removed. Retries when online. */
+var CPUSH=null;
+function custPush(){clearTimeout(CPUSH);CPUSH=setTimeout(custPushNow,1500);}
+async function custPushNow(){if(typeof S==="undefined"||!S.mailUrl||!S.mailKey||navigator.onLine===false)return;
+  var last=[];try{last=JSON.parse(localStorage.getItem("mbCustSyncKeys")||"[]")||[];}catch(e){last=[];}
+  var now=CUSTS.map(function(c){return c.k;}),gone=last.filter(function(k){return now.indexOf(k)<0;});
+  try{var r=await fetch(S.mailUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:S.mailKey||"",type:"custsync",
+      customers:CUSTS.map(function(c){return {k:c.k,name:c.name||"",phone:c.phone||"",village:c.village||"",type:c.type||"",note:c.note||"",created:c.created||""};}),deleted:gone})});
+    var j=await r.json();if(j&&j.ok){localStorage.setItem("mbCustSyncKeys",JSON.stringify(now));localStorage.setItem("mbCustSyncAt",new Date().toISOString());}}catch(e){}}
+window.addEventListener("online",function(){setTimeout(custPushNow,3000);});setTimeout(custPushNow,6000);
 function custByKey(k){for(var i=0;i<CUSTS.length;i++)if(CUSTS[i].k===k)return CUSTS[i];return null;}
 function seedCusts(){var ch=false,seen={};CUSTS.forEach(function(c){seen[c.k]=1;});
   var add=function(n,ph,v,via,dt){var k=ckey(n,ph);if(!n&&!ph)return;if(seen[k]){var c=custByKey(k);if(c&&!c.village&&v){c.village=v;ch=true;}return;}seen[k]=1;CUSTS.push({k:k,name:n||"",phone:ph||"",village:v||"",type:via||"Direct",note:"",created:dt||today()});ch=true;};
@@ -1637,7 +1651,7 @@ $("cImpFile").addEventListener("change",function(){var f=this.files&&this.files[
 
 
 // ---------- storage meter, version, restore ----------
-var APPVER="69 · 19-Dec-2026";
+var APPVER="73 · 22-Dec-2026";
 function perBoreBytes(){/* size of one bore (with its payments) – not the logo/QR pictures and settings */
   function ks(k){var v="";try{v=(window.IDB&&window.IDBC[k]!=null)?window.IDBC[k]:(localStorage.getItem(k)||"");}catch(e){}return String(v||"").length*2;}
   var n=H.length,d=ks("mbHistory")+ks("mbPayments");return Math.max(3000,n?Math.round(d/n):3000);}
@@ -1710,7 +1724,7 @@ function blShow(){var hide=$("blHide").checked,L=BLOGS.filter(function(l){return
     var p=[];if(blNum(l.depth))p.push(T("Drilled")+" "+blNum(l.depth)+" ft");
     if(ct||co||cu)p.push(T("Casing")+" "+(ct||co+cu)+" ft"+((co||cu)?" ("+T("Company")+" "+co+" / "+T("Customer")+" "+cu+")":""));
     if(l.filt==="Yes")p.push(T("Filter casing")+" "+blNum(l.filtPipes)+" "+T("pipes"));
-    if(l.sup==="Yes")p.push(T("Support casing")+" "+blNum(l.supFt)+" ft");
+    if(l.sup==="Yes")p.push(T("Support casing")+(l.supBy?" ("+T(l.supBy)+")":"")+" "+blNum(l.supFt)+" ft");
     if(blNum(l.cdL))p.push(T("Diesel by customer")+" "+blNum(l.cdL)+" L"+(blNum(l.cdAmt)?" (₹"+inr(blNum(l.cdAmt))+")":""));
     if(l.dia)p.push(l.dia);
     return '<div class="blc'+(done?' done':'')+'"><b class="id">'+esc(l.id)+'</b> · '+esc(dmy(l.date))+'<span class="bltag '+(done?'yes">'+T("Billed ✓"):'no">'+T("Not billed"))+'</span>'
@@ -1746,7 +1760,7 @@ function blUse(l){newBore(false);var notes=[];
   else if(co>0){setSeg("casBy","Company");$("casTotal").value=ct||co;}
   else if(ct>0){$("casTotal").value=ct;notes.push(T("choose who gave the casing"));}
   else notes.push(T("no casing in the bore log – choose Casing by"));
-  if(l.sup==="Yes"&&blNum(l.supFt)>0){setSeg("supBy","Company");$("supFt").value=blNum(l.supFt);notes.push(T("support casing set to Company"));}
+  if(l.sup==="Yes"&&blNum(l.supFt)>0){var sbw=/^cu/i.test(l.supBy||"")?"Customer":"Company";setSeg("supBy",sbw);$("supFt").value=blNum(l.supFt);if(!l.supBy)notes.push(T("support casing set to Company"));}
   if(l.filt==="Yes"&&blNum(l.filtPipes)>0){$("fltPipes").value=blNum(l.filtPipes);if(!(+S.FilterPipeRate>0))notes.push(T("type the rate per filter pipe"));}
   if(blNum(l.cdL)>0){$("cdL").value=blNum(l.cdL);$("cdAmt").value=blNum(l.cdAmt)||"";notes.push(blNum(l.cdAmt)?T("customer diesel taken off the bill"):T("type the ₹ for the customer's diesel"));}
   var dm=/^\s*8/.test(l.dia||"")?"8 inch":(/^\s*6/.test(l.dia||"")?"6.5 inch":"");if(dm)setSeg("dia",dm);else notes.push(T("pick the diameter"));
