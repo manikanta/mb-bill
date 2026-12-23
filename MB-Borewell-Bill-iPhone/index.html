@@ -226,6 +226,17 @@ td,th{padding:8px 4px;border-block-end:1px solid var(--bd);text-align:start}
       <button type="button" class="btn wide" id="btnImg" style="background:#1FA855">Share bill image (WhatsApp)</button>
       <button type="button" class="btn alt wide" id="btnWa">Share as text (WhatsApp)</button>
       <button type="button" class="btn alt wide" id="btnShare">Send to printer app (RawBT)</button>
+      <button type="button" class="btn alt wide" id="btnGst" data-t="🧾 Tax invoice (GST) – PDF">🧾 Tax invoice (GST) – PDF</button>
+    </div>
+    <div class="card hidden" id="gstBox" style="margin-top:10px;border:2px solid var(--g)">
+      <h2 data-t="Tax invoice details">Tax invoice details</h2>
+      <div class="f"><label data-t="Customer full name">Customer full name</label><input id="gName" autocomplete="off"></div>
+      <div class="f"><label data-t="Customer address">Customer address</label><input id="gAddr" autocomplete="off"></div>
+      <div class="f"><label data-t="Customer GSTIN (leave empty if unregistered)">Customer GSTIN (leave empty if unregistered)</label><input id="gGstin" autocomplete="off" autocapitalize="characters" maxlength="15"><div class="hint" id="gGstinH"></div></div>
+      <div class="f"><label data-t="Place of supply">Place of supply</label><select id="gPos"><option value="same" data-t="Same state (CGST + SGST)">Same state (CGST + SGST)</option><option value="other" data-t="Other state (IGST)">Other state (IGST)</option></select></div>
+      <div class="f hidden" id="gPosNameW"><label data-t="Other state name and code (e.g. Telangana 36)">Other state name and code (e.g. Telangana 36)</label><input id="gPosName" autocomplete="off"></div>
+      <div class="btns"><button type="button" class="btn alt" id="gCancel" data-t="Cancel">Cancel</button><button type="button" class="btn" id="gMake" data-t="Make Tax invoice PDF">Make Tax invoice PDF</button></div>
+      <div class="msg" id="gMsg"></div>
     </div>
     <div class="msg" id="prMsg"></div>
     <div class="hint">Bluetooth printing works in Chrome on Android with most 58 mm ESC/POS printers. Pair the printer in Android Bluetooth settings first, then tap Print and pick it. If your printer is not found, use Share and choose the RawBT print app.</div>
@@ -1740,7 +1751,7 @@ $("cImpFile").addEventListener("change",function(){var f=this.files&&this.files[
 
 
 // ---------- storage meter, version, restore ----------
-var APPVER="85 · 23-Dec-2026";
+var APPVER="86 · 23-Dec-2026";
 function perBoreBytes(){/* size of one bore (with its payments) – not the logo/QR pictures and settings */
   function ks(k){var v="";try{v=(window.IDB&&window.IDBC[k]!=null)?window.IDBC[k]:(localStorage.getItem(k)||"");}catch(e){}return String(v||"").length*2;}
   var n=H.length,d=ks("mbHistory")+ks("mbPayments");return Math.max(3000,n?Math.round(d/n):3000);}
@@ -1985,6 +1996,95 @@ window.GDREV={load:load,show:show,list:function(){return GD;},pending:pending};
 (function(){function chk(){var ph=$("caPhone").value,d=ph.replace(/\D/g,"");if(d.length<10){$("caMsg").textContent="";$("caPhone").style.borderColor="";return;}var k=ckey("",ph),o=custByKey(k)||custLedger().filter(function(x){return x.k===k&&x.name!=="—";})[0];
   if(o&&o.k!==CAEDIT){$("caMsg").className="msg err";$("caMsg").textContent="⚠ "+T("This phone number is already saved for")+" "+o.name+" – "+T("open that customer instead");$("caPhone").style.borderColor="var(--bad)";}else{$("caMsg").textContent="";$("caPhone").style.borderColor="";}}
 $("caPhone").addEventListener("input",chk);window.__openCust=function(k){openCustForm(k,null);};})();
+/* ===== 86: GST Tax invoice (PDF) for a bore bill – made only when you tap the button ===== */
+(function(){
+Object.assign(TE,{"🧾 Tax invoice (GST) – PDF":"🧾 ట్యాక్స్ ఇన్వాయిస్ (GST) – PDF","Tax invoice details":"ట్యాక్స్ ఇన్వాయిస్ వివరాలు","Customer full name":"కస్టమర్ పూర్తి పేరు","Customer address":"కస్టమర్ చిరునామా","Customer GSTIN (leave empty if unregistered)":"కస్టమర్ GSTIN (లేకపోతే ఖాళీగా ఉంచండి)",
+"Place of supply":"సరఫరా స్థలం","Same state (CGST + SGST)":"అదే రాష్ట్రం (CGST + SGST)","Other state (IGST)":"వేరే రాష్ట్రం (IGST)","Other state name and code (e.g. Telangana 36)":"వేరే రాష్ట్రం పేరు, కోడ్ (ఉదా. Telangana 36)","Make Tax invoice PDF":"ట్యాక్స్ ఇన్వాయిస్ PDF చేయి","Cancel":"రద్దు",
+"Add the company GSTIN in Settings first.":"ముందుగా సెట్టింగ్స్‌లో కంపెనీ GSTIN ఇవ్వండి.","Making the Tax invoice…":"ట్యాక్స్ ఇన్వాయిస్ తయారవుతోంది…"});
+var LBL={GstRate:"GST rate % (18 = CGST 9 + SGST 9)",GstState:"Company state (for GST)",GstStateCode:"Company state code (e.g. 37)",SacDrill:"SAC code – drilling / labour (services)",HsnCasing:"HSN code – casing pipes (material)",GstInclusive:"Bill rates include GST (Yes/No)",BankDetails:"Bank / A/C / IFSC (Tax invoice)",InvTerms:"Tax invoice footer (jurisdiction / terms)"};
+var DFT={GstRate:18,GstState:"Andhra Pradesh",GstStateCode:"37",SacDrill:"995434",HsnCasing:"3917",GstInclusive:"Yes",BankDetails:"",InvTerms:"Subject to Vissannapeta / NTR District Jurisdiction."};
+Object.keys(DFT).forEach(function(k){DEF[k]=DFT[k];LABELS[k]=LBL[k];if(S[k]===undefined||S[k]==="")S[k]=DFT[k];});
+function r2(v){return Math.round(v*100)/100;}
+function money(v){return (v<0?"-":"")+Math.abs(v).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});}
+function lines(b){var R=[],sac=S.SacDrill||"",hsn=S.HsnCasing||"";
+  (b.slabs||[]).forEach(function(q){R.push(["Drilling "+q.from+"–"+q.to+" ft",sac,q.ft+" ft",q.rate,q.amt]);});
+  if(b.coFt)R.push(["Casing – Company ("+b.size+")",hsn,b.coFt+" ft",b.rCo,b.coAmt]);
+  if(b.cuFt)R.push(["Casing lowering – Customer pipes ("+b.size+")",sac,b.cuFt+" ft",b.rCu,b.cuAmt]);
+  if(b.fFt)R.push(["Casing – Failed bore ("+b.size+")",sac,b.fFt+" ft",b.rF,b.fAmt]);
+  if(b.supFt)R.push(["Support casing ("+(b.supBy||"")+")",b.supBy==="Company"?hsn:sac,b.supFt+" ft",b.supRate,b.sup]);
+  if(b.flt)R.push(["Filter casing pipes",hsn,b.fltN||"",b.fltRate,b.flt]);
+  if(b.lab)R.push(["Labour charges",sac,"1",b.lab,b.lab]);
+  if(b.extra)R.push(["Extra charge"+(b.extraNote?" – "+b.extraNote:""),sac,"1",b.extra,b.extra]);
+  if(b.cd)R.push(["Less: diesel given by customer"+(b.cdL?" ("+b.cdL+" L)":""),"","",b.cdRate||"",-b.cd]);
+  (b.cp||[]).forEach(function(x){R.push(["Less: customer pipes"+(x.size?" "+x.size:""),"",x.n||"",x.rate||"",-x.amt]);});
+  if(b.disc)R.push(["Less: discount"+(b.discNote?" – "+b.discNote:""),"","","",-b.disc]);
+  return R;}
+function calcGst(b){var g=b.gst||{},rate=num0(S.GstRate)||0,inc=!/^n/i.test(S.GstInclusive||"Yes"),f=inc?1/(1+rate/100):1,L=lines(b);
+  var rows=L.map(function(x){return [x[0],x[1],x[2],x[3]===""||x[3]==null?"":r2(num0(x[3])*f),r2(num0(x[4])*f)];}),tv=r2(rows.reduce(function(s,r){return s+r[4];},0));
+  var grand=inc?r2(b.total):r2(tv*(1+rate/100)),tax=r2(grand-tv),igst=g.pos==="other";
+  return {rows:rows,tv:tv,rate:rate,tax:tax,grand:grand,igst:igst,c:igst?0:r2(tax/2),s:igst?0:r2(tax-r2(tax/2))};}
+function num0(v){var n=parseFloat(String(v==null?"":v).replace(/[^0-9.\-]/g,""));return isNaN(n)?0:n;}
+function invNo(b){return "INV-"+String(b.id).replace(/^BW-/,"");}
+function taxCanvas(b){var g=b.gst||{},K=calcGst(b),W=794,P=34,cv=document.createElement("canvas"),x=cv.getContext("2d"),sc=2,G="#1B4D42",GL="#E8F1EE",Y="#FFF2CC",LC="#B8C4C0",F="'Noto Sans','Segoe UI',Roboto,Arial,sans-serif";
+  cv.width=W*sc;cv.height=2400*sc;x.scale(sc,sc);x.fillStyle="#fff";x.fillRect(0,0,W,2400);x.textBaseline="middle";
+  function t(s,X,Y,font,col,al,mw){x.font=font+" "+F;x.fillStyle=col||"#111";x.textAlign=al||"left";if(mw)x.fillText(String(s),X,Y,mw);else x.fillText(String(s),X,Y);x.textAlign="left";}
+  function wr(s,font,mw){x.font=font+" "+F;var o=[],ln="";String(s).split(" ").forEach(function(w){var tr=ln?ln+" "+w:w;if(x.measureText(tr).width>mw&&ln){o.push(ln);ln=w;}else ln=tr;});if(ln)o.push(ln);return o.length?o:[""];}
+  var L=P,R=W-P,y=P+8;
+  t(S.company,L,y+14,"bold 26px",G,"left",R-L-170);t("[Original for",R,y+6,"bold 12px","#555","right");t("Recipient]",R,y+22,"bold 12px","#555","right");y+=42;
+  if(S.address){wr(S.address,"14px",R-L).forEach(function(l){t(l,L,y,"14px","#333");y+=20;});}
+  var hl=[(S.phone?"Ph: "+S.phone:""),(S.gstin?"GSTIN: "+S.gstin:""),"State: "+(S.GstState||"")+(S.GstStateCode?" (Code: "+S.GstStateCode+")":"")].filter(Boolean).join("  |  ");
+  wr(hl,"bold 14px",R-L).forEach(function(l){t(l,L,y,"bold 14px","#222");y+=20;});y+=6;x.fillStyle=G;x.fillRect(L,y,R-L,2);y+=18;
+  var tg="TAX INVOICE";x.font="bold 16px "+F;var tw=x.measureText(tg).width+44;x.fillStyle=G;x.fillRect(W/2-tw/2,y,tw,30);t(tg,W/2,y+15,"bold 16px","#fff","center");y+=46;
+  var c=custOf(b),pos=g.pos==="other"?(g.posName||"Other state"):((S.GstState||"")+(S.GstStateCode?" ("+S.GstStateCode+")":""));
+  var info=[["Invoice No",invNo(b)],["Invoice Date",dmy(b.date)],["Billed To (Customer)",g.name||c.name||"—"],["Customer Phone",c.phone||"—"],["Customer Address",g.addr||b.village||"—"],["Customer GSTIN",g.gstin?g.gstin+" (Registered – B2B)":"Unregistered (B2C)"],
+    ["Site / Village",b.village||"—"],["Place of Supply",pos],["Borewell Ref",b.id+" ("+b.dia+" · "+b.depth+" ft)"],["Casing & RCM",(b.casTotal>0?(b.size?b.size+" · ":"")+b.casTotal+" ft":"—")+"  |  Reverse Charge: No"]];
+  var half=(R-L)/2;for(var i=0;i<info.length;i+=2){var h=0,cells=[info[i],info[i+1]].map(function(q){var ls=wr(q[0]+": "+q[1],"bold 13px",half-20);h=Math.max(h,ls.length*18+14);return ls;});
+    cells.forEach(function(ls,k){var X=L+k*half;x.strokeStyle=LC;x.lineWidth=1;x.strokeRect(X,y,half,h);ls.forEach(function(l,j){t(l,X+10,y+16+j*18,"13px","#111","left",half-20);});});y+=h;}
+  y+=16;var C=[L,L+36,L+330,L+410,L+490,L+600,R],RH=34,top=y;
+  function grid(yy,hh){x.strokeStyle=LC;x.strokeRect(L,yy,R-L,hh);for(var i=1;i<C.length-1;i++){x.beginPath();x.moveTo(C[i],yy);x.lineTo(C[i],yy+hh);x.stroke();}}
+  x.fillStyle=GL;x.fillRect(L,y,R-L,RH+14);grid(y,RH+14);["#","Description of Service / Material","SAC/HSN","Qty","Taxable Rate (₹)","Taxable Amount (₹)"].forEach(function(hh,i){var ls=wr(hh,"bold 12px",C[i+1]-C[i]-8);ls.forEach(function(l,j){t(l,(C[i]+C[i+1])/2,y+(RH+14)/2+(j-(ls.length-1)/2)*15,"bold 12px",G,"center");});});y+=RH+14;
+  K.rows.forEach(function(r,i){var ds=wr(r[0],"13px",C[2]-C[1]-14),hh=Math.max(RH,ds.length*17+14);grid(y,hh);t(i+1,(C[0]+C[1])/2,y+hh/2,"13px","#111","center");
+    ds.forEach(function(l,j){t(l,C[1]+8,y+hh/2+(j-(ds.length-1)/2)*17,"13px",r[4]<0?"#B3261E":"#111");});t(r[1],(C[2]+C[3])/2,y+hh/2,"13px","#111","center");t(r[2],(C[3]+C[4])/2,y+hh/2,"13px","#111","center");
+    t(r[3]===""?"":money(r[3]),C[5]-8,y+hh/2,"13px","#111","right");t(money(r[4]),C[6]-8,y+hh/2,"13px",r[4]<0?"#B3261E":"#111","right");y+=hh;});
+  x.fillStyle="#F6F8F7";x.fillRect(L,y,R-L,RH);x.strokeStyle=LC;x.strokeRect(L,y,R-L,RH);t("Total Taxable Value",C[5]-8,y+RH/2,"bold 14px","#111","right");t("₹ "+money(K.tv),C[6]-8,y+RH/2,"bold 14px","#111","right");y+=RH;
+  x.strokeStyle=G;x.lineWidth=1.6;x.strokeRect(L,top,R-L,y-top);x.lineWidth=1;y+=20;
+  /* left: words + payment · right: tax summary */
+  var LW=(R-L)*0.52,RX=L+LW+20,RW=R-RX,y0=y;
+  var wds=wr("Rupees "+numWords(K.grand)+" only","italic 13px",LW-20),bh=30+wds.length*18;x.fillStyle="#F6F8F7";x.fillRect(L,y,LW,bh);x.strokeStyle=LC;x.strokeRect(L,y,LW,bh);
+  t("Amount in Words:","",0);t("Amount in Words:",L+10,y+16,"bold italic 13px","#111");wds.forEach(function(l,j){t(l,L+10,y+36+j*18,"italic 13px","#333");});y+=bh+12;
+  var pay=["Payee Name: "+S.company,S.upiId?"UPI ID: "+S.upiId:"",S.BankDetails?"Bank / A/C / IFSC: "+S.BankDetails:""].filter(Boolean),pl=[];pay.forEach(function(p){pl=pl.concat(wr(p,"12px",LW-20));});
+  var ph=32+pl.length*17;x.strokeStyle=LC;x.strokeRect(L,y,LW,ph);t("Payment / UPI Details",L+10,y+16,"bold 13px",G);pl.forEach(function(l,j){t(l,L+10,y+36+j*17,"12px","#222","left",LW-20);});y+=ph;
+  var ty=y0,TR=[["Taxable Value","₹ "+money(K.tv)]].concat(K.igst?[["IGST @ "+K.rate+"%","₹ "+money(K.tax)]]:[["CGST @ "+(K.rate/2)+"%","₹ "+money(K.c)],["SGST @ "+(K.rate/2)+"%","₹ "+money(K.s)]]);
+  TR.forEach(function(r){x.strokeStyle=LC;x.strokeRect(RX,ty,RW,32);x.beginPath();x.moveTo(RX+RW*0.55,ty);x.lineTo(RX+RW*0.55,ty+32);x.stroke();t(r[0],RX+10,ty+16,"bold 13px","#111");t(r[1],RX+RW-10,ty+16,"bold 13px","#111","right");ty+=32;});
+  x.fillStyle=Y;x.fillRect(RX,ty,RW,46);x.strokeStyle="#C9A400";x.lineWidth=2;x.strokeRect(RX,ty,RW,46);x.lineWidth=1;t("GRAND TOTAL (Incl. GST)",RX+10,ty+23,"bold 15px",G,"left",RW*0.55-14);t("₹ "+money(K.grand),RX+RW-10,ty+23,"bold 17px",G,"right");ty+=46+26;
+  t("For "+S.company,RX+RW,ty,"13px","#111","right");ty+=60;x.fillStyle="#333";x.fillRect(RX+RW-170,ty,170,1);t("Authorised Signatory",RX+RW,ty+16,"bold 13px",G,"right");ty+=30;
+  y=Math.max(y,ty)+16;x.strokeStyle=LC;x.setLineDash&&x.setLineDash([3,3]);x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke();x.setLineDash&&x.setLineDash([]);y+=16;
+  if(S.InvTerms)wr(S.InvTerms,"12px",R-L).forEach(function(l){t(l,W/2,y,"12px","#666","center");y+=17;});
+  y+=P-10;x.strokeStyle=G;x.lineWidth=2;x.strokeRect(P-14,P-14,W-2*P+28,y-P+14);
+  var H2=y+P-8,out=document.createElement("canvas");out.width=W*sc;out.height=H2*sc;var o=out.getContext("2d");o.fillStyle="#fff";o.fillRect(0,0,out.width,out.height);o.drawImage(cv,0,0);return out;}
+window.GSTINV={calc:calcGst,lines:lines,canvas:taxCanvas,invNo:invNo};
+/* the button and the small form (only when you ask for it) */
+function memo(){try{return JSON.parse(localStorage.getItem("mbCustGst")||"{}")||{};}catch(e){return {};}}
+function ck(b){var c=custOf(b);return ckey(c.name,c.phone);}
+/* customer has a GSTIN: the first two digits are the state code – another state means IGST */
+function posFromGstin(v){v=String(v||"").trim().toUpperCase();if(!/^[0-9]{2}[A-Z0-9]{13}$/.test(v))return null;var sc=v.slice(0,2),me=String(S.GstStateCode||"").padStart(2,"0");return sc===me?{pos:"same"}:{pos:"other",posName:(STC[sc]||"State")+" ("+sc+")"};}
+var STC={"01":"Jammu & Kashmir","02":"Himachal Pradesh","03":"Punjab","04":"Chandigarh","05":"Uttarakhand","06":"Haryana","07":"Delhi","08":"Rajasthan","09":"Uttar Pradesh","10":"Bihar","19":"West Bengal","20":"Jharkhand","21":"Odisha","22":"Chhattisgarh","23":"Madhya Pradesh","24":"Gujarat","27":"Maharashtra","29":"Karnataka","30":"Goa","32":"Kerala","33":"Tamil Nadu","34":"Puducherry","36":"Telangana","37":"Andhra Pradesh"};
+function openBox(){if(!CUR){$("prMsg").textContent=T("Save a bill first.");return;}var m=memo()[ck(CUR)]||{},g=Object.assign({},m,CUR.gst||{}),c=custOf(CUR);$("gName").value=g.name||c.name||"";$("gAddr").value=g.addr||CUR.village||"";$("gGstin").value=g.gstin||"";
+  $("gPos").value=g.pos||"same";$("gPosName").value=g.posName||"";$("gPosNameW").classList.toggle("hidden",$("gPos").value!=="other");$("gMsg").textContent=S.gstin?"":T("Add the company GSTIN in Settings first.");$("gstBox").classList.remove("hidden");}
+$("btnGst").addEventListener("click",openBox);
+$("gPos").addEventListener("change",function(){$("gPosNameW").classList.toggle("hidden",this.value!=="other");});
+$("gGstin").addEventListener("input",function(){var p=posFromGstin(this.value);$("gGstinH").textContent=p?(p.pos==="same"?"✓ "+(S.GstState||"")+" – CGST + SGST":"✓ "+p.posName+" – IGST"):(this.value.trim()?"⚠ 15 characters, e.g. 37ABCDE1234F1Z5":"");if(p){$("gPos").value=p.pos;$("gPosName").value=p.posName||"";$("gPosNameW").classList.toggle("hidden",p.pos!=="other");}});
+$("gCancel").addEventListener("click",function(){$("gstBox").classList.add("hidden");});
+$("gMake").addEventListener("click",async function(){if(!CUR)return;
+  var g={name:$("gName").value.trim(),addr:$("gAddr").value.trim(),gstin:$("gGstin").value.trim().toUpperCase(),pos:$("gPos").value,posName:$("gPosName").value.trim(),at:new Date().toISOString()};
+  if(g.gstin&&!/^[0-9]{2}[A-Z0-9]{13}$/.test(g.gstin)){$("gMsg").textContent="⚠ GSTIN must be 15 characters (e.g. 37ABCDE1234F1Z5).";return;}
+  if(g.gstin){var pp=posFromGstin(g.gstin);if(pp){g.pos=pp.pos;if(pp.posName)g.posName=pp.posName;}}
+  CUR.gst=g;H.forEach(function(b){if(b.id===CUR.id)b.gst=g;});save("mbHistory",H);
+  try{var M=memo();M[ck(CUR)]={name:g.name,addr:g.addr,gstin:g.gstin};localStorage.setItem("mbCustGst",JSON.stringify(M));}catch(e){}   /* next bill for this customer fills these in */
+  $("gMsg").textContent=T("Making the Tax invoice…");
+  try{var pdf=makePdf([taxCanvas(CUR)],false,true);await sharePdfBytes(pdf,"Tax-Invoice_"+invNo(CUR)+".pdf");$("gMsg").textContent="✓ "+invNo(CUR);$("gstBox").classList.add("hidden");}
+  catch(e){$("gMsg").textContent=String((e&&e.message)||e);}});
+})();
 // add a missing phone number while billing (opens the customer form, then comes back to the bill or payment)
 function askPhone(k,ret,why){openCustForm(k,ret);if(why){$("caMsg").className="msg err";$("caMsg").textContent=why;}setTimeout(function(){try{$(k&&$("caName").value?"caPhone":"caName").focus();}catch(e){}},50);}
 [["bCustInfo","entry"],["pCustInfo","pentry"]].forEach(function(x){var el=$(x[0]);if(el)el.addEventListener("click",function(ev){var b=ev.target.closest("button[data-addph]");if(!b)return;askPhone(b.getAttribute("data-addph"),x[1],T("Type the phone number or pick it from phone contacts, then tap Save – you will go back."));});});
