@@ -981,6 +981,8 @@ async function syncAll(){if(!S.mailUrl){$("setMsg").textContent=T("Add the email
   catch(e){$("setMsg").textContent=T("Not sent: ")+((e&&e.message)||e)+(done?" ("+done+" "+T("sent")+")":"");}}
 function mailStatus(){var el=$("mailInfo");if(!el)return;var q=mailQ().length,e=localStorage.getItem("mbMailErr");el.textContent=!S.mailUrl?T("Automatic email is off (add the email link below)."):(q?q+" "+T("email(s) waiting")+(e?" · "+e:""):T("All saved bores and payments have been emailed."));}
 window.addEventListener("online",function(){sendMails(false);});
+/* all apps: upload at once on every tab change / when back online (shared block) */
+window.MBSEND=function(){sendMails(false);};window.MBPEND=function(){return mailQ().length;};
 function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
 function histMatch(b){var q=($("histQ").value||"").trim().toLowerCase();if(!q)return true;var c=custOf(b),txt=[c.name,c.phone,b.cust,b.village,b.id].join(" ").toLowerCase();if(q.split(/\s+/).every(function(w){return txt.indexOf(w)>=0;}))return true;var qd=q.replace(/\D/g,"");if(qd.length>=3){var pd=String(c.phone||b.cust||"").replace(/\D/g,"");if(pd.indexOf(qd)>=0||pd.indexOf(qd.replace(/^(91|0)/,""))>=0)return true;}return false;}
 function histRows(){var d=$("histDay").value;return H.map(function(b,i){return i;}).filter(function(i){return (!d||H[i].date===d)&&histMatch(H[i]);}).sort(function(a,b){var x=H[a].date||"",y=H[b].date||"";return x<y?1:x>y?-1:(+H[a].jobNo||0)-(+H[b].jobNo||0);});}
@@ -1738,7 +1740,7 @@ $("cImpFile").addEventListener("change",function(){var f=this.files&&this.files[
 
 
 // ---------- storage meter, version, restore ----------
-var APPVER="84 · 22-Dec-2026";
+var APPVER="85 · 23-Dec-2026";
 function perBoreBytes(){/* size of one bore (with its payments) – not the logo/QR pictures and settings */
   function ks(k){var v="";try{v=(window.IDB&&window.IDBC[k]!=null)?window.IDBC[k]:(localStorage.getItem(k)||"");}catch(e){}return String(v||"").length*2;}
   var n=H.length,d=ks("mbHistory")+ks("mbPayments");return Math.max(3000,n?Math.round(d/n):3000);}
@@ -2056,19 +2058,34 @@ async function loadAct(){var c=cfg(),el=$('mbAct');if(!c.url){el.textContent=L('
   catch(e){el.textContent=String((e&&e.message)||e);}}
 /* ---- automatic download from the Google Sheet (other phones' work) ---- */
 var last=0;
-function autoDown(){if(C.noAuto||!$(C.down))return;var c=cfg();if(!c.url||!c.key||navigator.onLine===false)return;if(Date.now()-last<120000)return;last=Date.now();
-  /* the first question ("bring back …?") is answered OK; any later question (e.g. "replace this phone's copy?") is answered Cancel = keep this phone's copy */
-  var oc=window.confirm,n=0,done=function(){window.confirm=oc;};window.confirm=function(){n++;if(n===1)return true;done();return false;};
-  try{$(C.down).click();}catch(e){done();}setTimeout(done,15000);}
+function pend(){try{return window.MBPEND?(+window.MBPEND()||0):0;}catch(e){return 0;}}
+function sendNow(){if(navigator.onLine===false)return;try{if(window.MBSEND)window.MBSEND();}catch(e){}}
+function autoDown(gap){var c=cfg();if(!c.url||!c.key||navigator.onLine===false)return;if(Date.now()-last<(gap||120000))return;
+  if(window.MBPULL){last=Date.now();try{window.MBPULL();}catch(e){}return;}
+  if(C.noAuto||!$(C.down))return;last=Date.now();
+  /* only the download's own questions are answered, silently: "bring back …?" = OK; "already on this phone – replace?" = Cancel
+     (keep this phone's copy – it was already uploaded). Every other question is asked as usual. */
+  var oc=window.confirm,ask=function(m){var s=String(m||'');if(/bring back|from the google sheet/i.test(s))return true;
+      if(/already on this phone|keep the phone|keep this phone|replace them with the file|update them with the file/i.test(s))return !!C.replaceDup&&pend()===0;return oc.call(window,m);},
+    done=function(){if(window.confirm===ask)window.confirm=oc;};
+  window.confirm=ask;try{$(C.down).click();}catch(e){done();}setTimeout(done,20000);}
+/* upload what is waiting, then bring in other phones' work */
+function syncNow(gap){sendNow();setTimeout(function(){autoDown(gap);},800);}
+window.MBSYNC=syncNow;
 /* ---- ↺ Reset filters (for screens that did not have one) ---- */
 function resets(){(C.resets||[]).forEach(function(ids){var els=ids.map($).filter(Boolean);if(!els.length||$('mbR_'+ids[0]))return;
   var last=els[els.length-1],host=last.closest('.f')||last.parentNode,b=document.createElement('button');b.type='button';b.id='mbR_'+ids[0];b.className='btn alt sm';b.style.marginBlock='4px 8px';
   b.textContent='↺ '+L('Reset filters','ఫిల్టర్లు రీసెట్');host.parentNode.insertBefore(b,host.nextSibling);
   b.addEventListener('click',function(){els.forEach(function(e){if(e.tagName==='SELECT')e.selectedIndex=0;else e.value='';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));});});});}
-function boot(){applyFS();bar();resets();setTimeout(autoDown,4000);}
+function boot(){applyFS();bar();resets();setTimeout(function(){syncNow();},4000);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-window.addEventListener('online',function(){setTimeout(autoDown,1500);});
-document.addEventListener('visibilitychange',function(){if(!document.hidden)autoDown();});
+window.addEventListener('online',function(){setTimeout(function(){syncNow(1);},1500);});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)syncNow(30000);});
+/* every tab / section / report change: upload at once and bring other phones' work (download at most every 20 s) */
+document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('nav button,#secrow button,#tabrow button,.tabrow button,.secrow button,[data-tab],[data-sec],#hRep button');
+  if(b)setTimeout(function(){syncNow(20000);},300);},true);
+/* while the app is open: retry waiting uploads every minute, download every 3 minutes */
+setInterval(function(){if(document.hidden)return;if(pend())sendNow();autoDown(180000);},60000);
 new MutationObserver(function(){bar();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
