@@ -98,6 +98,7 @@ td,th{padding:8px 4px;border-block-end:1px solid var(--bd);text-align:start}
 #tab-entry.stepmode > section.card.lsoff{display:none}
 #tab-entry.stepmode #btnSave{display:none}
 .gdc{border:1px solid var(--bd);border-inline-start:5px solid #E08A00;border-radius:10px;padding:10px;margin-block:8px}.gdc small{color:var(--mu)}.gdl{margin-top:6px;font-weight:600}.gdr{display:flex;align-items:center;gap:8px;margin-top:6px}.gdr label{flex:1;font-size:13px;color:var(--mu)}.gdr input{width:110px}.gdc .btns .btn{padding:10px 6px;font-size:14px}
+input.lk{background:rgba(127,127,127,.15)!important;color:inherit;opacity:.8}.seg.lk button{opacity:.55}.seg.lk button.on{opacity:1}
 </style>
 <style>.cav{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 40px;margin-inline-end:8px;align-self:center}.cav.big{width:52px;height:52px;flex-basis:52px}</style>
 <style id="mbtheme-css">
@@ -173,6 +174,7 @@ document.addEventListener&&document.addEventListener('DOMContentLoaded',ap);
     <div class="f"><label>Diameter <span class="req">*</span></label>
       <div class="seg" data-field="dia"><button type="button" data-v="6.5 inch">6.5 inch</button><button type="button" data-v="8 inch">8 inch</button></div></div>
     <div class="f"><label>Depth (ft) <span class="req">*</span></label><input autocomplete="off" id="depth" type="number" inputmode="numeric" min="0"></div>
+    <div class="hint" id="lockNote" style="display:none">🔒 Feet, diameter and casing come from the Bore Log and cannot be changed here – change them in the Bore Log app. Only rates, labour, extra and discount can be changed.</div>
     <div class="row">
       <div class="f"><label>Drill rate ₹/ft</label><input autocomplete="off" id="drillRate" type="number" inputmode="decimal" placeholder=""></div>
       <div class="f"><label>Jump rate ₹/ft</label><input autocomplete="off" id="jumpRate" type="number" inputmode="decimal" placeholder="As per slabs"></div>
@@ -537,7 +539,7 @@ var S=load("mbSettings",DEF); Object.keys(DEF).forEach(function(k){if(S[k]===und
 var H=load("mbHistory",[]);
 var st={via:"Direct",dia:"",casBy:"",supBy:"None"};
 var RATEKEYS=["BaseDepth","SlabSize","JumpDirect","JumpAgent","Rate65","Rate8","CoCasing7","CoCasing10","CuCasing7","CuCasing10","FailCasing7","FailCasing10","CoSupportRate","CuSupportRate","Labour","FilterPipeRate"],ER=null,EDIT_ID=null;
-try{Object.assign(TE,{"Drilling step-rate slabs": "డ్రిల్లింగ్ స్టెప్ రేట్ స్లాబులు", "Drill rate (6.5 / 8 inch) is charged up to the first From ft. Inside each slab the rate goes up by the jump every Step ft. After the last slab the last jump continues.": "మొదటి 'From' అడుగుల వరకు డ్రిల్ రేట్ (6.5 / 8 అంగుళాలు). ప్రతి స్లాబులో ప్రతి 'Step' అడుగులకు జంప్ అంత రేట్ పెరుగుతుంది. చివరి స్లాబు తర్వాత చివరి జంప్ కొనసాగుతుంది.", "From ft": "నుండి అడుగులు", "To ft": "వరకు అడుగులు", "Step ft": "స్టెప్ అడుగులు", "Customer +₹": "కస్టమర్ +₹", "Agent +₹": "ఏజెంట్ +₹", "Add slab": "స్లాబు జోడించు", "Default slabs": "డిఫాల్ట్ స్లాబులు", "Tap Save to keep the change.": "మార్పు ఉంచడానికి Save నొక్కండి.", "Check the slab": "స్లాబు చూడండి", "To must be more than From and Step more than 0": "'వరకు' 'నుండి' కంటే ఎక్కువ, స్టెప్ 0 కంటే ఎక్కువ ఉండాలి", "Slabs overlap": "స్లాబులు ఒకదానిపై ఒకటి వస్తున్నాయి", "Add at least one slab": "కనీసం ఒక స్లాబు జోడించండి", "As per slabs": "స్లాబుల ప్రకారం"});Object.assign(TAMIL,{"Drilling step-rate slabs": "துளையிடல் படி விகித ஸ்லாப்கள்", "Drill rate (6.5 / 8 inch) is charged up to the first From ft. Inside each slab the rate goes up by the jump every Step ft. After the last slab the last jump continues.": "முதல் 'From' அடி வரை துளை விகிதம் (6.5 / 8 அங்குலம்). ஒவ்வொரு ஸ்லாபிலும் ஒவ்வொரு 'Step' அடிக்கும் ஜம்ப் அளவு விகிதம் உயரும். கடைசி ஸ்லாபுக்குப் பின் கடைசி ஜம்ப் தொடரும்.", "From ft": "முதல் அடி", "To ft": "வரை அடி", "Step ft": "படி அடி", "Customer +₹": "வாடிக்கையாளர் +₹", "Agent +₹": "ஏஜென்ட் +₹", "Add slab": "ஸ்லாப் சேர்", "Default slabs": "இயல்பு ஸ்லாப்கள்", "Tap Save to keep the change.": "மாற்றத்தை வைக்க Save அழுத்தவும்.", "Check the slab": "ஸ்லாபைச் சரிபார்க்கவும்", "To must be more than From and Step more than 0": "'வரை' 'முதல்'-ஐ விட அதிகம், படி 0-ஐ விட அதிகம் இருக்க வேண்டும்", "Slabs overlap": "ஸ்லாப்கள் ஒன்றின் மேல் ஒன்று", "Add at least one slab": "குறைந்தது ஒரு ஸ்லாப் சேர்க்கவும்", "As per slabs": "ஸ்லாப்களின்படி"});}catch(e){}
+try{Object.assign(TE,{"🔒 Feet, diameter and casing come from the Bore Log and cannot be changed here – change them in the Bore Log app. Only rates, labour, extra and discount can be changed.":"🔒 అడుగులు, డయామీటర్, కేసింగ్ బోర్ లాగ్ నుండి వస్తాయి, ఇక్కడ మార్చలేరు – బోర్ లాగ్ యాప్‌లో మార్చండి. ఇక్కడ రేట్లు, లేబర్, అదనపు, డిస్కౌంట్ మాత్రమే మార్చవచ్చు.","Downloaded from the Google Sheet":"గూగుల్ షీట్ నుండి డౌన్‌లోడ్ అయింది","Drilling step-rate slabs": "డ్రిల్లింగ్ స్టెప్ రేట్ స్లాబులు", "Drill rate (6.5 / 8 inch) is charged up to the first From ft. Inside each slab the rate goes up by the jump every Step ft. After the last slab the last jump continues.": "మొదటి 'From' అడుగుల వరకు డ్రిల్ రేట్ (6.5 / 8 అంగుళాలు). ప్రతి స్లాబులో ప్రతి 'Step' అడుగులకు జంప్ అంత రేట్ పెరుగుతుంది. చివరి స్లాబు తర్వాత చివరి జంప్ కొనసాగుతుంది.", "From ft": "నుండి అడుగులు", "To ft": "వరకు అడుగులు", "Step ft": "స్టెప్ అడుగులు", "Customer +₹": "కస్టమర్ +₹", "Agent +₹": "ఏజెంట్ +₹", "Add slab": "స్లాబు జోడించు", "Default slabs": "డిఫాల్ట్ స్లాబులు", "Tap Save to keep the change.": "మార్పు ఉంచడానికి Save నొక్కండి.", "Check the slab": "స్లాబు చూడండి", "To must be more than From and Step more than 0": "'వరకు' 'నుండి' కంటే ఎక్కువ, స్టెప్ 0 కంటే ఎక్కువ ఉండాలి", "Slabs overlap": "స్లాబులు ఒకదానిపై ఒకటి వస్తున్నాయి", "Add at least one slab": "కనీసం ఒక స్లాబు జోడించండి", "As per slabs": "స్లాబుల ప్రకారం"});Object.assign(TAMIL,{"🔒 Feet, diameter and casing come from the Bore Log and cannot be changed here – change them in the Bore Log app. Only rates, labour, extra and discount can be changed.":"🔒 அடி, விட்டம், கேசிங் போர் லாக்கிலிருந்து வருகின்றன, இங்கே மாற்ற முடியாது – போர் லாக் ஆப்பில் மாற்றவும். இங்கே விகிதங்கள், கூலி, கூடுதல், தள்ளுபடி மட்டுமே மாற்றலாம்.","Downloaded from the Google Sheet":"கூகுள் ஷீட்டிலிருந்து பதிவிறக்கப்பட்டது","Drilling step-rate slabs": "துளையிடல் படி விகித ஸ்லாப்கள்", "Drill rate (6.5 / 8 inch) is charged up to the first From ft. Inside each slab the rate goes up by the jump every Step ft. After the last slab the last jump continues.": "முதல் 'From' அடி வரை துளை விகிதம் (6.5 / 8 அங்குலம்). ஒவ்வொரு ஸ்லாபிலும் ஒவ்வொரு 'Step' அடிக்கும் ஜம்ப் அளவு விகிதம் உயரும். கடைசி ஸ்லாபுக்குப் பின் கடைசி ஜம்ப் தொடரும்.", "From ft": "முதல் அடி", "To ft": "வரை அடி", "Step ft": "படி அடி", "Customer +₹": "வாடிக்கையாளர் +₹", "Agent +₹": "ஏஜென்ட் +₹", "Add slab": "ஸ்லாப் சேர்", "Default slabs": "இயல்பு ஸ்லாப்கள்", "Tap Save to keep the change.": "மாற்றத்தை வைக்க Save அழுத்தவும்.", "Check the slab": "ஸ்லாபைச் சரிபார்க்கவும்", "To must be more than From and Step more than 0": "'வரை' 'முதல்'-ஐ விட அதிகம், படி 0-ஐ விட அதிகம் இருக்க வேண்டும்", "Slabs overlap": "ஸ்லாப்கள் ஒன்றின் மேல் ஒன்று", "Add at least one slab": "குறைந்தது ஒரு ஸ்லாப் சேர்க்கவும்", "As per slabs": "ஸ்லாப்களின்படி"});}catch(e){}
 function rateSnap(){var o={};RATEKEYS.forEach(function(k){o[k]=+S[k];});var t=parseSlabs(S.DrillSlabs);if(t.length){o.DrillSlabs=slabStr(t);o.BaseDepth=t[0].from;o.SlabSize=t[0].step;}return o;}
 function parseSlabs(x){var o=[];String(x||"").split(/[;\n]+/).forEach(function(p){var m=p.replace(/\s/g,"").match(/^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);if(m&&+m[2]>+m[1]&&+m[3]>0)o.push({from:+m[1],to:+m[2],step:+m[3],jc:+m[4],ja:+m[5]});});o.sort(function(a,b){return a.from-b.from;});return o;}
 function slabStr(t){return t.map(function(x){return x.from+"-"+x.to+"/"+x.step+"/"+x.jc+"/"+x.ja;}).join("; ");}
@@ -554,8 +556,9 @@ var last=null;
 function load(k,d){try{var ls=localStorage.getItem(k),raw=(BIGK[k]&&ls==null&&window.IDBC&&window.IDBC[k]!==undefined)?window.IDBC[k]:ls;var v=JSON.parse(raw);return v==null?JSON.parse(JSON.stringify(d)):v;}catch(e){return JSON.parse(JSON.stringify(d));}}
 function save(k,v){var t=JSON.stringify(v);
   if(BIGK[k]&&window.IDB){window.IDBC[k]=t;try{var tx=window.IDB.transaction("kv","readwrite");tx.objectStore("kv").put(t,k);tx.oncomplete=function(){try{localStorage.removeItem(k);}catch(e){}};
-      tx.onerror=tx.onabort=function(){try{localStorage.setItem(k,t);}catch(e){alert(T("Could not save – phone storage is full. Export a CSV backup."));}};}catch(e){localStorage.setItem(k,t);}return;}
-  try{localStorage.setItem(k,t);}catch(e){alert(T("Could not save – phone storage is full. Export a CSV backup."));throw e;}}
+      tx.onerror=tx.onabort=function(){try{localStorage.setItem(k,t);}catch(e){fullWarn();}};}catch(e){localStorage.setItem(k,t);}return;}
+  try{localStorage.setItem(k,t);}catch(e){fullWarn();throw e;}}
+var FULLWARNED=false;function fullWarn(){if(FULLWARNED)return;FULLWARNED=true;alert(T("Could not save – phone storage is full. Export a CSV backup."));}
 function $(id){return document.getElementById(id);}
 function n(id){var v=parseFloat($(id).value);return isNaN(v)?0:v;}
 function opt(id){var v=parseFloat($(id).value);return (isNaN(v)||v<=0)?null:v;}
@@ -645,7 +648,7 @@ function fillDefaults(){var D=defRates();RIDS.forEach(function(id){var el=$(id);
 document.addEventListener("input",function(ev){if(RIDS.indexOf(ev.target.id)>=0)DIRTY[ev.target.id]=true;},true);
 RIDS.forEach(function(id){$(id).addEventListener("blur",function(){if(this.value==="")DIRTY[id]=false;refresh();});});
 function refresh(){
-  fillDefaults();
+  fillDefaults();try{applyLock();}catch(e){}
   var cb=st.casBy;$("rCo").closest(".f").style.display=(!cb||cb==="Company"||cb==="Both")?"":"none";$("rCu").closest(".f").style.display=(!cb||cb==="Customer"||cb==="Both")?"":"none";$("rFail").closest(".f").style.display=(!cb||cb==="Failed")?"":"none";
   $("supRate").closest(".f").style.display=st.supBy==="None"?"none":"";$("supFt").closest(".f").style.display=st.supBy==="None"?"none":"";if(st.supBy==="None")$("supFt").value="";
   if(DAUTO){var r0=calc(),ro=Math.round(r0.sub+r0.extra-r0.cd)%100;$("discAmt").value=ro||"";}
@@ -716,6 +719,7 @@ function showReceipt(b){CUR=b;setTimeout(showBillImg,0);$("rcpt").textContent=re
 // segmented buttons
 Array.prototype.forEach.call(document.querySelectorAll(".seg"),function(g){
   g.addEventListener("click",function(ev){var b=ev.target.closest("button");if(!b)return;
+    if(FROMLOG&&LOCK[g.getAttribute("data-field")]){var ln=$("lockNote");if(ln){ln.style.color="#B3261E";setTimeout(function(){ln.style.color="";},1500);}return;}
     Array.prototype.forEach.call(g.querySelectorAll("button"),function(x){x.classList.remove("on");});
     b.classList.add("on");st[g.getAttribute("data-field")]=b.getAttribute("data-v");refresh();});
 });
@@ -749,7 +753,13 @@ function nextJob(){var dt=$("date").value,m=0,dc=devC();H.forEach(function(h){if
   /* bores already booked in the Bore Log app that day (same Bore ID format) */
   if(dt&&typeof BLOGS!=="undefined"){var p=dt.split("-"),pre="BW-"+p[2]+MON[+p[1]-1]+p[0]+"-"+dc;BLOGS.forEach(function(l){var id=String(l.id||"");if(id.indexOf(pre)===0&&/^\d+$/.test(id.slice(pre.length)))m=Math.max(m,parseInt(id.slice(pre.length),10));});}
   return m+1;}
-function newBore(keep){
+/* 91 (25-Dec-2026): a bill from the Bore Log (or a saved bill) keeps the Bore Log's feet - only rates can be changed here */
+var LOCK={},QTY=["depth","casTotal","casCust","supFt","fltPipes"],LSEG=["dia","casBy","supBy"];
+function lockQty(){LOCK={};QTY.forEach(function(id){if(String($(id).value||"").trim()!=="")LOCK[id]=1;});LSEG.forEach(function(f){if(st[f]||f==="supBy")LOCK[f]=1;});}
+function applyLock(){var on=!!FROMLOG;QTY.forEach(function(id){var e=$(id),l=on&&!!LOCK[id];e.readOnly=l;e.classList.toggle("lk",l);});
+  LSEG.forEach(function(f){var g=document.querySelector('.seg[data-field="'+f+'"]');if(g)g.classList.toggle("lk",on&&!!LOCK[f]);});
+  var h=$("lockNote");if(h)h.style.display=on&&Object.keys(LOCK).length?"":"none";}
+function newBore(keep){LOCK={};
   if(typeof fillCustList==="function"&&$("custList"))fillCustList();
   ["custName","custPhone","village","depth","drillRate","jumpRate","casTotal","casCust","rCo","rCu","rFail","supFt","supRate","labour","fltPipes","fltRate","cdL","cdRate","cdAmt","extraAmt","extraNote","discAmt","discNote"].forEach(function(id){$(id).value="";});DAUTO=false;setAdj(false);
   ER=null;EDIT_ID=null;FROMLOG=null;DIRTY={};if(typeof CUSTS!=="undefined"){$("bCustQ").value="";fillCustSel("bCust","bCustQ","");$("bCustInfo").textContent="";}
@@ -1141,7 +1151,7 @@ $("histBody").addEventListener("click",function(ev){var cp=ev.target.closest("bu
   DIRTY={};var D=defRates(),eff={drillRate:x.k,jumpRate:x.j,rCo:x.rCo,rCu:x.rCu,rFail:x.rF,supRate:x.supRate,labour:x.lab||0,fltRate:x.fltN?x.fltRate:null};
   RIDS.forEach(function(id){if(eff[id]!=null&&D[id]!==""&&+eff[id]!==+D[id]){$(id).value=eff[id];DIRTY[id]=true;}});
   if(D.jumpRate===""&&x.agreedJump!=null){$("jumpRate").value=x.agreedJump;DIRTY.jumpRate=true;}
-  refresh();showReceipt(x);$("rcpt").dataset.saved="1";if(b.getAttribute("data-act")==="edit"){tab("entry");$("histMsg").textContent="";}else tab("receipt");});
+  lockQty();refresh();showReceipt(x);$("rcpt").dataset.saved="1";if(b.getAttribute("data-act")==="edit"){tab("entry");$("histMsg").textContent="";}else tab("receipt");});
 $("btnDelSel").addEventListener("click",function(){var k=checked();if(!k.length){$("histMsg").textContent=T("Tick the bores to delete first.");return;}
   if(!confirm(T("Delete ")+k.length+T(" selected bill(s) from this phone?")+(mailOn()?"\n"+T("They will also be removed from the Google Sheet and reports."):"")))return;
   queueDeletes(k);
@@ -1887,7 +1897,7 @@ $("cImpFile").addEventListener("change",function(){var f=this.files&&this.files[
 
 
 // ---------- storage meter, version, restore ----------
-var APPVER="89 · 25-Dec-2026";
+var APPVER="91 · 25-Dec-2026";
 function perBoreBytes(){/* size of one bore (with its payments) – not the logo/QR pictures and settings */
   function ks(k){var v="";try{v=(window.IDB&&window.IDBC[k]!=null)?window.IDBC[k]:(localStorage.getItem(k)||"");}catch(e){}return String(v||"").length*2;}
   var n=H.length,d=ks("mbHistory")+ks("mbPayments");return Math.max(3000,n?Math.round(d/n):3000);}
@@ -1905,6 +1915,30 @@ $("btnRestore").addEventListener("click",async function(){var m=$("stoMsg");if(!
   try{var r=await fetch(S.mailUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:S.mailKey||"",type:"export"})});var j=await r.json();if(!j||!j.ok)throw new Error((j&&j.error)||T("Update the Google script first."));
     var nb=H.length,np=PAYS.length;if(j.bores)importCsv(j.bores);if(j.payments)importPayCsv(j.payments,m);seedCusts();fillCustList();
     m.textContent=T("Restored")+": "+(H.length-nb)+" "+T("new bores")+", "+(PAYS.length-np)+" "+T("new payments")+". "+$("histMsg").textContent;storageInfo();}catch(e){m.textContent=T("Not restored: ")+((e&&e.message)||e);}});
+
+/* 89b (25-Dec-2026): quiet automatic download. Brings in only bills and payments that are NOT on this phone yet,
+   never asks questions, never runs twice at once, and keeps whatever is being typed on the Entry screen. */
+var PULLING=false;
+function csvJoin(rows){return rows.map(function(r){return r.map(function(v){v=v==null?"":String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(",");}).join("\n");}
+function onlyNew(text,idCol,have){var R=parseCsv(text);if(R.length<2)return null;var h=R[0].map(function(x){return String(x).trim();}),c=h.indexOf(idCol);if(c<0)return null;
+  var seen={},keep=R.slice(1).filter(function(r){var id=String(r[c]||"").trim();if(!id||have[id]||seen[id])return false;seen[id]=1;return true;});return keep.length?{text:csvJoin([R[0]].concat(keep)),n:keep.length}:null;}
+function formGrab(){var o={v:{},st:JSON.parse(JSON.stringify(st)),ER:ER,EDIT_ID:EDIT_ID,FROMLOG:FROMLOG,DIRTY:JSON.parse(JSON.stringify(DIRTY)),DAUTO:DAUTO,LOCK:JSON.parse(JSON.stringify(LOCK)),saved:$("rcpt").dataset.saved,
+    cls:{}};Array.prototype.forEach.call(document.querySelectorAll("#tab-entry input,#tab-entry select,#tab-entry textarea"),function(e){if(e.id){o.v[e.id]=e.type==="checkbox"?e.checked:e.value;o.cls[e.id]=e.className;}});return o;}
+function formPut(o){setSeg("via",o.st.via);setSeg("dia",o.st.dia);setSeg("casBy",o.st.casBy);setSeg("supBy",o.st.supBy);
+  Object.keys(o.v).forEach(function(id){var e=$(id);if(!e)return;if(e.type==="checkbox")e.checked=o.v[id];else e.value=o.v[id];if(o.cls[id]!=null)e.className=o.cls[id];});
+  ER=o.ER;EDIT_ID=o.EDIT_ID;FROMLOG=o.FROMLOG;DIRTY=o.DIRTY;DAUTO=o.DAUTO;LOCK=o.LOCK||{};if(o.saved)$("rcpt").dataset.saved=o.saved;else delete $("rcpt").dataset.saved;
+  try{setAdj(!!(n("extraAmt")||n("discAmt")));}catch(e){}refresh();}
+window.MBPULL=async function(){if(PULLING||!S.mailUrl||!S.mailKey||navigator.onLine===false)return;PULLING=true;
+  try{var r=await fetch(S.mailUrl,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({key:S.mailKey||"",type:"export"})});var j=await r.json();if(!j||!j.ok)return;
+    var hb={},hp={};H.forEach(function(b){hb[b.id]=1;});PAYS.forEach(function(p){hp[p.id]=1;});
+    var nb=j.bores?onlyNew(j.bores,"Borewell ID",hb):null,np=j.payments?onlyNew(j.payments,"Payment ID",hp):null;
+    if(!nb&&!np)return;
+    var oc=window.confirm,keepMsg=$("histMsg").textContent,f=formGrab(),tabNow=document.querySelector(".tab.on,section.on");
+    window.confirm=function(){return false;};
+    try{if(nb)importCsv(nb.text);if(np)importPayCsv(np.text,{set textContent(x){}});seedCusts();fillCustList();}finally{window.confirm=oc;try{formPut(f);}catch(e){}}
+    $("histMsg").textContent=keepMsg;try{renderHist();}catch(e){}try{storageInfo();}catch(e){}
+    $("stoMsg").textContent="⤓ "+T("Downloaded from the Google Sheet")+": "+(nb?nb.n:0)+" "+T("new bores")+", "+(np?np.n:0)+" "+T("new payments");
+  }catch(e){}finally{PULLING=false;}};
 
 // anything still in the small storage (old version, or written while large storage was loading) is newer: move it across
 // ---------- shared settings in the Google Sheet ----------
@@ -2004,7 +2038,7 @@ function blUse(l){newBore(false);var notes=[];
   var dm=/^\s*8/.test(l.dia||"")?"8 inch":(/^\s*6/.test(l.dia||"")?"6.5 inch":"");if(dm)setSeg("dia",dm);else notes.push(T("pick the diameter"));
   if(l.res==="Fail"&&blNum(l.cas)>0){setSeg("casBy","Failed");$("casTotal").value=blNum(l.cas);notes=notes.filter(function(n){return n!==T("choose who gave the casing");});}
   FROMLOG.msg=notes.join(", ");
-  tab("entry");$("err").textContent="";refresh();$("err").textContent="";window.scrollTo(0,0);
+  lockQty();tab("entry");$("err").textContent="";refresh();$("err").textContent="";window.scrollTo(0,0);
   if(c&&!c.phone)askPhone(c.k,"entry",T("Bore log ")+l.id+T(" has no phone number for ")+c.name+T(". Type it or pick it from phone contacts, then tap Save – you will go back to the bill."));
   else if(!c)askPhone(null,"entry",T("Bore log ")+l.id+T(" has no customer. Add the customer (or pick from phone contacts), then tap Save – you will go back to the bill."));}
 $("blOpen").addEventListener("click",function(){var p=$("blPanel"),open=p.classList.contains("hidden");p.classList.toggle("hidden",!open);
